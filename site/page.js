@@ -10,15 +10,6 @@ document.querySelector('[data-links]').hidden = !Object.values(LINKS).some(Boole
 const moving = matchMedia('(prefers-reduced-motion: no-preference)').matches, film = document.querySelector('#film');
 if (moving) new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); film.play().catch(() => {}); } }, {threshold: .6}).observe(film);
 
-// The recording matches the light or dark page. It never starts by itself.
-const video = document.querySelector('#demo'), dark = matchMedia('(prefers-color-scheme: dark)');
-const match = () => {
-  if (!video.paused || video.currentTime) return;  // leave a video someone is watching
-  const t = dark.matches ? 'dark' : 'light';
-  video.poster = `media/poster-${t}.jpg`; video.src = `media/demo-${t}.mp4`;
-};
-match(); dark.addEventListener('change', match);
-
 // Pick a question, see its answer.
 const picks = [...document.querySelectorAll('.questions button')];
 const show = b => {
@@ -78,3 +69,40 @@ names.forEach((b, i) => {
     if (turn) { e.preventDefault(); names[(i + turn + 8) % 8].focus(); }
   });
 });
+
+// The orb's four layers trail behind the mouse, stack up when it rests, then fade.
+// Only for a real mouse, not if the visitor asked for less motion, and not over the ring or a video.
+if (moving && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  const LAYERS = [[1.5, -4.4, 7.2, .3], [.5, -1.4, 10, .22], [-.5, 1.7, 10, .16], [-1.5, 4.6, 7.2, .12]];  // resting x and y, half width, how closely it follows
+  const box = document.createElement('div');
+  box.className = 'trail'; box.setAttribute('aria-hidden', 'true');
+  const layers = LAYERS.map(([dx, dy, w, pull], i) => {
+    const el = document.createElement('i');
+    el.style.cssText = `width:${w * 2}px;opacity:${1 - i * .15}`;
+    return box.appendChild(el), {el, dx: dx * 1.6, dy: dy * 1.6, w, pull, x: 0, y: 0};
+  });
+  document.body.append(box);
+  let mouse, frame = 0, last = 0, idle;
+  const draw = now => {
+    const steps = Math.min(4, (now - last) / 16.7 || 1); last = now;
+    let far = 0;
+    for (const l of layers) {
+      const x = mouse.x + 20 + l.dx - l.x, y = mouse.y + 24 + l.dy - l.y, part = 1 - (1 - l.pull) ** steps;
+      l.x += x * part; l.y += y * part; far = Math.max(far, Math.abs(x), Math.abs(y));
+      l.el.style.transform = `translate(${l.x - l.w}px, ${l.y - 2.4}px) rotate(18.7deg)`;
+    }
+    frame = far > .1 ? requestAnimationFrame(draw) : 0;
+  };
+  const hide = () => box.classList.remove('on');
+  document.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    if (e.target.closest('.ring, video')) return hide();
+    mouse = {x: e.clientX, y: e.clientY};
+    if (!box.classList.contains('on') && getComputedStyle(box).opacity === '0') for (const l of layers) { l.x = mouse.x + 20 + l.dx; l.y = mouse.y + 24 + l.dy; }
+    box.classList.add('on');
+    if (!frame) { last = performance.now(); frame = requestAnimationFrame(draw); }
+    clearTimeout(idle); idle = setTimeout(hide, 900);
+  }, {passive: true});
+  document.documentElement.addEventListener('pointerleave', hide);
+  addEventListener('scroll', hide, {passive: true});
+}

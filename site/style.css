@@ -1,7 +1,6 @@
 /* Colours and fonts are the app's own (app/src/style.css). */
-:root { color-scheme: light dark; --soft: #dfe6ed; --plane: #eef2f6; --surface: #fff; --ink: #14202b; --muted: #526070; --field: #74818e; --accent: #0b6662; --on-accent: #fff; --good: #0b6e5a;
+:root { color-scheme: light; --soft: #dfe6ed; --plane: #eef2f6; --surface: #fff; --ink: #14202b; --muted: #526070; --field: #74818e; --accent: #0b6662; --on-accent: #fff; --good: #0b6e5a;
   font: 18px/1.6 Seravek, "Gill Sans Nova", Ubuntu, Calibri, "DejaVu Sans", sans-serif; }
-@media (prefers-color-scheme: dark) { :root { --soft: #292a2c; --plane: #111213; --surface: #1a1b1c; --ink: #eeeeef; --muted: #a5a7aa; --field: #77797d; --accent: #4fc4b8; --on-accent: #06231f; --good: #5fd0b4; } }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 24px; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } .button { transition: opacity .15s; } }
@@ -161,3 +160,6 @@ html:not(.js) .questions { display: none; }
 header nav { margin-left: auto; }
 @media (max-width: 700px) { header nav { order: 3; width: 100%; margin: 0; } footer .social { margin-left: -11px; } }
 .center { margin-inline: auto; text-align: center; text-wrap: balance; }
+.trail { position: fixed; inset: 0; z-index: 9; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity .35s; }
+.trail.on { opacity: 1; }
+.trail i { position: absolute; top: 0; left: 0; height: 4.8px; border-radius: 50%; background: var(--good); }
