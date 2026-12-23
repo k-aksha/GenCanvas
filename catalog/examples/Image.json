@@ -1,0 +1,113 @@
+{
+  "format": 1,
+  "component": "Image",
+  "use": "Show a picture that is part of the answer, such as a plan or a photo.",
+  "avoid": "Decoration. Figures that could be a chart. A picture from the internet: only local addresses work.",
+  "examples": [
+    {
+      "id": "image_minimal",
+      "kind": "minimal",
+      "question": "Show me the plan of the ground floor.",
+      "suits": "One picture that answers the question.",
+      "avoid": "Words answer it faster: use Text.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "image_minimal",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["plan"]},
+              {"id": "plan", "component": "Image", "url": "/examples/floor-plan.svg", "alt": "Ground floor plan: reception and store room on the left, reading room in the middle, office and workshop on the right"}
+            ],
+            "dataModel": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "image_typical",
+      "kind": "typical",
+      "question": "Where is the reading room?",
+      "suits": "A picture with a sentence that gives the answer in words.",
+      "avoid": "The picture adds nothing to the sentence: leave it out.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "image_typical",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "answer", "plan", "source"]},
+              {"id": "heading", "component": "Heading", "text": "The reading room", "level": "h2"},
+              {"id": "answer", "component": "Text", "text": "It is in the middle of the ground floor, between reception and the office."},
+              {"id": "plan", "component": "Image", "url": "/examples/floor-plan.svg", "alt": "Ground floor plan with the reading room in the middle", "ratio": "wide"},
+              {"id": "source", "component": "Text", "text": "Source: visitor-guide.pdf, page 3", "variant": "caption"}
+            ],
+            "dataModel": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "image_nested",
+      "kind": "nested",
+      "question": "Tell me about this season's play.",
+      "suits": "A picture beside the facts about it.",
+      "avoid": "There are many pictures to compare: use a Grid of images.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "image_nested",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["play"]},
+              {"id": "play", "component": "Grid", "children": ["poster", "facts"], "columns": 2},
+              {"id": "poster", "component": "Image", "url": "/examples/poster.svg", "alt": "Poster for The Night Ferry: a moon over dark hills", "ratio": "portrait"},
+              {"id": "facts", "component": "Column", "children": ["title", "text", "dates"]},
+              {"id": "title", "component": "Heading", "text": "The Night Ferry", "level": "h2"},
+              {"id": "text", "component": "Text", "text": "A new play about the last ferry crew in a small harbour town."},
+              {"id": "dates", "component": "ListItem", "title": "Runs", "meta": "3 to 21 June"}
+            ],
+            "dataModel": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "image_bound",
+      "kind": "bound",
+      "question": "Show the photos from the site visit.",
+      "suits": "Pictures and their descriptions listed in the data.",
+      "avoid": "The entries have no pictures: use ListItem.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "image_bound",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "photos"]},
+              {"id": "heading", "component": "Heading", "text": "Site visit", "level": "h2"},
+              {"id": "photos", "component": "Grid", "children": {"componentId": "photo", "path": "/photos"}, "columns": 2},
+              {"id": "photo", "component": "Column", "children": ["picture", "caption"], "gap": "sm"},
+              {"id": "picture", "component": "Image", "url": {"@path": "url"}, "alt": {"@path": "alt"}, "ratio": "square"},
+              {"id": "caption", "component": "Text", "text": {"@path": "caption"}, "variant": "caption"}
+            ],
+            "dataModel": {
+              "photos": [
+                {"url": "/examples/orchard.svg", "alt": "Five apple trees in two rows on a green slope", "caption": "Lower orchard, facing east"},
+                {
+                  "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' fill='%23dbe7f8'/%3E%3Cpath d='M100 30L170 160H30z' fill='none' stroke='%231b4f9f' stroke-width='14' stroke-linejoin='round'/%3E%3Cpath d='M100 75v45M100 135v8' stroke='%231b4f9f' stroke-width='14' stroke-linecap='round'/%3E%3C/svg%3E",
+                  "alt": "A triangular warning sign with an exclamation mark",
+                  "caption": "Sign at the pump house"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

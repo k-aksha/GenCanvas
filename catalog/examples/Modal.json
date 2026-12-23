@@ -1,0 +1,125 @@
+{
+  "format": 1,
+  "component": "Modal",
+  "use": "A short task or a confirmation that opens over the page when its button is pressed.",
+  "avoid": "Anything people need while reading the page: put it on the page. Long text.",
+  "examples": [
+    {
+      "id": "modal_minimal",
+      "kind": "minimal",
+      "question": "What does 'net weight' mean here?",
+      "suits": "A definition that only some readers need.",
+      "avoid": "Everyone needs it to follow the answer: use Text.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "modal_minimal",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["answer", "definition"]},
+              {"id": "answer", "component": "Text", "text": "Crates are priced by net weight."},
+              {"id": "definition", "component": "Modal", "trigger": "show", "content": "meaning"},
+              {"id": "show", "component": "Button", "label": "Explain net weight", "variant": "link", "action": {"event": {"name": "open"}}},
+              {"id": "meaning", "component": "Text", "text": "Net weight is the weight of the fruit without the crate or the packing."}
+            ],
+            "dataModel": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "modal_typical",
+      "kind": "typical",
+      "question": "Let me clear what I entered.",
+      "suits": "Confirming something that would lose what a person typed.",
+      "avoid": "The action is easy to undo: do it at once.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "modal_typical",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["note", "confirm"]},
+              {"id": "note", "component": "TextField", "label": "Notes on the reading", "value": {"@path": "/note"}, "type": "multiline"},
+              {"id": "confirm", "component": "Modal", "trigger": "clear", "content": "question"},
+              {"id": "clear", "component": "Button", "label": "Clear notes", "action": {"event": {"name": "open"}}},
+              {"id": "question", "component": "Column", "children": ["title", "text", "choices"]},
+              {"id": "title", "component": "Heading", "text": "Clear your notes?", "level": "h2"},
+              {"id": "text", "component": "Text", "text": "This cannot be undone."},
+              {"id": "choices", "component": "Row", "children": ["no", "yes"], "justify": "end"},
+              {"id": "no", "component": "Button", "label": "Keep notes", "action": {"event": {"name": "close"}}},
+              {"id": "yes", "component": "Button", "label": "Clear notes", "variant": "danger", "action": {"event": {"name": "set_data", "context": {"path": "/note", "value": ""}}}}
+            ],
+            "dataModel": {"note": "Meter 3 reads high after rain."}
+          }
+        }
+      ]
+    },
+    {
+      "id": "modal_nested",
+      "kind": "nested",
+      "question": "Ask about a different season.",
+      "suits": "A small form that would crowd the page.",
+      "avoid": "The form is the point of the page: put it in a Card.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "modal_nested",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "answer", "change", "source"]},
+              {"id": "heading", "component": "Heading", "text": "Visitors to the aviary", "level": "h2"},
+              {"id": "answer", "component": "Text", "text": "Spring had 2,300 visitors, the most of any season."},
+              {"id": "change", "component": "Modal", "trigger": "open_form", "content": "form"},
+              {"id": "open_form", "component": "Button", "label": "Choose another season", "action": {"event": {"name": "open"}}},
+              {"id": "form", "component": "Column", "children": ["form_title", "season", "go"]},
+              {"id": "form_title", "component": "Heading", "text": "Choose a season", "level": "h2"},
+              {"id": "season", "component": "Select", "label": "Season", "value": {"@path": "/season"}, "style": "radio", "options": [{"label": "Summer", "value": "summer"}, {"label": "Autumn", "value": "autumn"}, {"label": "Winter", "value": "winter"}]},
+              {"id": "go", "component": "Button", "label": "Show visitors", "variant": "primary", "action": {"event": {"name": "ask", "context": {"question": {"@call": "formatString", "args": {"value": "How many people visited the aviary in ${/season}?"}}}}}},
+              {"id": "source", "component": "Text", "text": "Source: aviary-annual.pdf, page 6", "variant": "caption"}
+            ],
+            "dataModel": {"season": "summer"}
+          }
+        }
+      ]
+    },
+    {
+      "id": "modal_bound",
+      "kind": "bound",
+      "question": "Who is on the review panel?",
+      "suits": "Details from the data behind a button.",
+      "avoid": "There are only two or three entries: list them on the page.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "modal_bound",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["answer", "panel"]},
+              {"id": "answer", "component": "Text", "text": {"@call": "formatString", "args": {"value": "The panel has ${/size} members."}}},
+              {"id": "panel", "component": "Modal", "trigger": "show", "content": "list"},
+              {"id": "show", "component": "Button", "label": "Show members", "action": {"event": {"name": "open"}}},
+              {"id": "list", "component": "Column", "children": ["title", "members"]},
+              {"id": "title", "component": "Heading", "text": "Review panel", "level": "h2"},
+              {"id": "members", "component": "Column", "children": {"componentId": "member", "path": "/members"}, "gap": "sm"},
+              {"id": "member", "component": "ListItem", "title": {"@path": "name"}, "description": {"@path": "role"}}
+            ],
+            "dataModel": {
+              "size": 4,
+              "members": [
+                {"name": "Ines Whitlock", "role": "Chair"},
+                {"name": "Bo Lindqvist", "role": "Statistics"},
+                {"name": "Farah Nasser", "role": "Patient voice"},
+                {"name": "Dele Akin", "role": "Secretary"}
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

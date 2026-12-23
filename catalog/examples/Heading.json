@@ -1,0 +1,107 @@
+{
+  "format": 1,
+  "component": "Heading",
+  "use": "The title of an answer or of a part of it.",
+  "avoid": "Emphasis inside a sentence. A chart, which carries its own title.",
+  "examples": [
+    {
+      "id": "heading_minimal",
+      "kind": "minimal",
+      "question": "What does the ticket policy say?",
+      "suits": "The title of one answer.",
+      "avoid": "The answer is a chart: its own title is enough.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "heading_minimal",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "answer"]},
+              {"id": "heading", "component": "Heading", "text": "Ticket refunds"},
+              {"id": "answer", "component": "Text", "text": "Refunds are given up to 48 hours before the show."}
+            ],
+            "dataModel": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "heading_typical",
+      "kind": "typical",
+      "question": "What are the rules for the shared kitchen?",
+      "suits": "An answer in two or three parts, each with a smaller title.",
+      "avoid": "Each part is one sentence: leave out the smaller titles.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "heading_typical",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "food", "food_text", "cleaning", "cleaning_text", "source"]},
+              {"id": "heading", "component": "Heading", "text": "Shared kitchen rules", "level": "h2"},
+              {"id": "food", "component": "Heading", "text": "Food", "level": "h3"},
+              {"id": "food_text", "component": "Text", "text": "Label everything with your name and the date. Unlabelled food is thrown away on Fridays."},
+              {"id": "cleaning", "component": "Heading", "text": "Cleaning", "level": "h3"},
+              {"id": "cleaning_text", "component": "Text", "text": "Wash up straight away. The dishwasher runs at 6 pm."},
+              {"id": "source", "component": "Text", "text": "Source: house-rules.pdf, page 2", "variant": "caption"}
+            ],
+            "dataModel": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "heading_nested",
+      "kind": "nested",
+      "question": "Summarise the plan for the wetland.",
+      "suits": "Titles inside cards or columns, one level below the main title.",
+      "avoid": "The Card has a title of its own: use that.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "heading_nested",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "parts"]},
+              {"id": "heading", "component": "Heading", "text": "Wetland plan", "level": "h2"},
+              {"id": "parts", "component": "Column", "children": ["first", "second"], "gap": "lg"},
+              {"id": "first", "component": "Column", "children": ["first_title", "first_text"], "gap": "sm"},
+              {"id": "first_title", "component": "Heading", "text": "Before the frost", "level": "h3"},
+              {"id": "first_text", "component": "Text", "text": "Clear the outflow and mark the nesting sites."},
+              {"id": "second", "component": "Column", "children": ["second_title", "second_text"], "gap": "sm"},
+              {"id": "second_title", "component": "Heading", "text": "In spring", "level": "h3"},
+              {"id": "second_text", "component": "Text", "text": "Raise the water level by 10 cm and count breeding pairs."}
+            ],
+            "dataModel": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "heading_bound",
+      "kind": "bound",
+      "question": "Show the readings for the station I picked.",
+      "suits": "A title that follows a value the reader changes.",
+      "avoid": "The title never changes: write it out.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "heading_bound",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "station", "go"]},
+              {"id": "heading", "component": "Heading", "text": {"@call": "formatString", "args": {"value": "Readings at ${/station}"}}, "level": "h2"},
+              {"id": "station", "component": "Select", "label": "Station", "value": {"@path": "/station"}, "options": [{"label": "Cliff Top", "value": "Cliff Top"}, {"label": "Old Mill", "value": "Old Mill"}]},
+              {"id": "go", "component": "Button", "label": "Show readings", "action": {"event": {"name": "ask", "context": {"question": {"@call": "formatString", "args": {"value": "What are the latest readings at ${/station}?"}}}}}}
+            ],
+            "dataModel": {"station": "Cliff Top"}
+          }
+        }
+      ]
+    }
+  ]
+}

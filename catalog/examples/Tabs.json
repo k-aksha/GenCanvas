@@ -1,0 +1,118 @@
+{
+  "format": 1,
+  "component": "Tabs",
+  "use": "Switch between two to five views of the same subject.",
+  "avoid": "Content people need to compare side by side: use Grid or Table. Steps in order: use Steps.",
+  "examples": [
+    {
+      "id": "tabs_minimal",
+      "kind": "minimal",
+      "question": "What are the summer and winter hours?",
+      "suits": "Two short versions of the same thing.",
+      "avoid": "Both fit in two lines: show them together.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "tabs_minimal",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["hours"]},
+              {"id": "hours", "component": "Tabs", "tabs": [{"title": "Summer", "child": "summer"}, {"title": "Winter", "child": "winter"}]},
+              {"id": "summer", "component": "Text", "text": "Open 9:00 to 20:00, every day."},
+              {"id": "winter", "component": "Text", "text": "Open 10:00 to 16:00, closed on Mondays."}
+            ],
+            "dataModel": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "tabs_typical",
+      "kind": "typical",
+      "question": "Show the bakery's sales as a chart and as a table.",
+      "suits": "The same figures seen in two ways.",
+      "avoid": "The reader needs one view only: show just that one.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "tabs_typical",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "views", "source"]},
+              {"id": "heading", "component": "Heading", "text": "Bakery sales by product", "level": "h2"},
+              {"id": "views", "component": "Tabs", "tabs": [{"title": "Chart", "child": "chart"}, {"title": "Table", "child": "table"}]},
+              {"id": "chart", "component": "BarChart", "title": "Loaves and pastries sold, May 2025", "labels": {"@path": "/labels"}, "series": {"@path": "/series"}, "status": {"@path": "/status"}},
+              {"id": "table", "component": "Table", "columns": ["Product", "Sold"], "rows": {"@path": "/rows"}, "status": {"@path": "/status"}},
+              {"id": "source", "component": "Text", "text": "Source: may-sales.xlsx", "variant": "caption"}
+            ],
+            "dataModel": {
+              "labels": ["Sourdough", "Rye", "Croissant", "Bun"],
+              "series": [{"name": "Sold", "values": [840, 310, 1260, 720]}],
+              "rows": [["Sourdough", "840"], ["Rye", "310"], ["Croissant", "1,260"], ["Bun", "720"]],
+              "status": "ready"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "tabs_nested",
+      "kind": "nested",
+      "question": "What do the safety and cleaning sections of the lab manual say?",
+      "suits": "A long answer in separate parts, each read alone.",
+      "avoid": "The parts must be read together: use a Column with headings.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "tabs_nested",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "parts", "source"]},
+              {"id": "heading", "component": "Heading", "text": "Lab manual", "level": "h2"},
+              {"id": "parts", "component": "Tabs", "tabs": [{"title": "Safety", "child": "safety"}, {"title": "Cleaning", "child": "cleaning"}, {"title": "Waste", "child": "waste"}]},
+              {"id": "safety", "component": "Column", "children": ["safety_alert", "safety_text"]},
+              {"id": "safety_alert", "component": "Alert", "title": "Goggles at all times", "message": "This includes visitors.", "tone": "warning"},
+              {"id": "safety_text", "component": "Text", "text": "Eye-wash stations are by both doors."},
+              {"id": "cleaning", "component": "Text", "text": "Wipe benches with ethanol after each session and log it on the sheet."},
+              {"id": "waste", "component": "Text", "text": "Sharps go in the yellow bin. Solvents are collected on Thursdays."},
+              {"id": "source", "component": "Text", "text": "Source: lab-manual.pdf, pages 5 to 9", "variant": "caption"}
+            ],
+            "dataModel": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "tabs_bound",
+      "kind": "bound",
+      "question": "Which trains leave in the morning and in the evening?",
+      "suits": "Each tab holds a list from the data.",
+      "avoid": "There is one list with a time column: use Table.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "tabs_bound",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "day"]},
+              {"id": "heading", "component": "Heading", "text": "Trains to Larkfield", "level": "h2"},
+              {"id": "day", "component": "Tabs", "tabs": [{"title": {"@path": "/morning/title"}, "child": "morning"}, {"title": {"@path": "/evening/title"}, "child": "evening"}]},
+              {"id": "morning", "component": "Column", "children": {"componentId": "early", "path": "/morning/trains"}, "gap": "sm"},
+              {"id": "early", "component": "ListItem", "title": {"@path": "time"}, "description": {"@path": "platform"}},
+              {"id": "evening", "component": "Column", "children": {"componentId": "late", "path": "/evening/trains"}, "gap": "sm"},
+              {"id": "late", "component": "ListItem", "title": {"@path": "time"}, "description": {"@path": "platform"}}
+            ],
+            "dataModel": {
+              "morning": {"title": "Morning", "trains": [{"time": "07:12", "platform": "Platform 2"}, {"time": "08:40", "platform": "Platform 1"}]},
+              "evening": {"title": "Evening", "trains": [{"time": "17:55", "platform": "Platform 2"}, {"time": "19:20", "platform": "Platform 4"}]}
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

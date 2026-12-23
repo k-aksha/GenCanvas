@@ -1,0 +1,112 @@
+{
+  "format": 1,
+  "component": "Card",
+  "use": "Group content that belongs together, with a title.",
+  "avoid": "Wrapping a whole answer: it already sits on a card. A Card inside a Card.",
+  "examples": [
+    {
+      "id": "card_minimal",
+      "kind": "minimal",
+      "question": "What is the kiln rule?",
+      "suits": "One fact set apart from other content.",
+      "avoid": "It is the only thing on the page: use Heading and Text.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "card_minimal",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["rule"]},
+              {"id": "rule", "component": "Card", "title": "Kiln rule", "children": ["text"]},
+              {"id": "text", "component": "Text", "text": "Only trained members may open the kiln, and never above 90 °C."}
+            ],
+            "dataModel": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "card_typical",
+      "kind": "typical",
+      "question": "Summarise the lease for unit 7.",
+      "suits": "A subject with a one-line description and a few details.",
+      "avoid": "There is only one detail: use Text.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "card_typical",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["lease", "source"]},
+              {"id": "lease", "component": "Card", "title": "Unit 7", "description": "Leased to Pell & Daughters, bookbinders", "children": ["start", "rent", "notice"]},
+              {"id": "start", "component": "ListItem", "title": "Started", "meta": "1 April 2023"},
+              {"id": "rent", "component": "ListItem", "title": "Rent", "description": "Reviewed every two years", "meta": "$1,150 a month"},
+              {"id": "notice", "component": "ListItem", "title": "Notice", "meta": "3 months"},
+              {"id": "source", "component": "Text", "text": "Source: unit-7-lease.pdf, page 1", "variant": "caption"}
+            ],
+            "dataModel": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "card_nested",
+      "kind": "nested",
+      "question": "How did each school do in the chess league?",
+      "suits": "Cards side by side, each with its own figure and note.",
+      "avoid": "Only the figures matter: use BarChart.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "card_nested",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "schools"]},
+              {"id": "heading", "component": "Heading", "text": "Chess league, by school", "level": "h2"},
+              {"id": "schools", "component": "Grid", "children": ["elm", "quay"], "columns": 2},
+              {"id": "elm", "component": "Card", "title": "Elm Road", "children": ["elm_points", "elm_note"]},
+              {"id": "elm_points", "component": "Metric", "label": "Points", "value": {"@path": "/elm"}},
+              {"id": "elm_note", "component": "Text", "text": "Unbeaten at home.", "variant": "muted"},
+              {"id": "quay", "component": "Card", "title": "Quayside", "children": ["quay_points", "quay_note"]},
+              {"id": "quay_points", "component": "Metric", "label": "Points", "value": {"@path": "/quay"}},
+              {"id": "quay_note", "component": "Text", "text": "Lost two players in March.", "variant": "muted"}
+            ],
+            "dataModel": {"elm": "31", "quay": "24"}
+          }
+        }
+      ]
+    },
+    {
+      "id": "card_bound",
+      "kind": "bound",
+      "question": "List the open repair jobs.",
+      "suits": "One Card for each entry in the data, when each has a title and a sentence.",
+      "avoid": "Each entry is a row of short facts: use Table.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "card_bound",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "jobs"]},
+              {"id": "heading", "component": "Heading", "text": "Open repair jobs", "level": "h2"},
+              {"id": "jobs", "component": "Grid", "children": {"componentId": "job", "path": "/jobs"}, "columns": 2},
+              {"id": "job", "component": "Card", "title": {"@path": "place"}, "description": {"@path": "since"}, "children": ["problem"]},
+              {"id": "problem", "component": "Text", "text": {"@path": "problem"}}
+            ],
+            "dataModel": {
+              "jobs": [
+                {"place": "Greenhouse 2", "since": "Reported 4 May", "problem": "The roof vent does not close."},
+                {"place": "Seed store", "since": "Reported 11 May", "problem": "Damp on the north wall."}
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

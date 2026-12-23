@@ -1,0 +1,118 @@
+{
+  "format": 1,
+  "component": "Grid",
+  "use": "Equal tiles, usually figures or cards, up to four across. Narrow screens use fewer columns.",
+  "avoid": "Records with the same fields that need close comparison: use Table. Buttons: use Row.",
+  "examples": [
+    {
+      "id": "grid_minimal",
+      "kind": "minimal",
+      "question": "How many beds and nurses does the ward have?",
+      "suits": "Two figures of equal weight.",
+      "avoid": "There is only one figure: use Metric alone.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "grid_minimal",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["tiles"]},
+              {"id": "tiles", "component": "Grid", "children": ["beds", "nurses"]},
+              {"id": "beds", "component": "Metric", "label": "Beds", "value": {"@path": "/beds"}},
+              {"id": "nurses", "component": "Metric", "label": "Nurses on duty", "value": {"@path": "/nurses"}}
+            ],
+            "dataModel": {"beds": "28", "nurses": "6"}
+          }
+        }
+      ]
+    },
+    {
+      "id": "grid_typical",
+      "kind": "typical",
+      "question": "Give me the key figures for the spring fair.",
+      "suits": "Three or four headline figures for one event or period.",
+      "avoid": "The figures are the same measure over time: use LineChart.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "grid_typical",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "tiles", "source"]},
+              {"id": "heading", "component": "Heading", "text": "Spring fair in figures", "level": "h2"},
+              {"id": "tiles", "component": "Grid", "children": ["visitors", "stalls", "raised"], "columns": 3},
+              {"id": "visitors", "component": "Metric", "label": "Visitors", "value": {"@path": "/visitors/value"}, "change": {"@path": "/visitors/change"}, "tone": "success"},
+              {"id": "stalls", "component": "Metric", "label": "Stalls", "value": {"@path": "/stalls/value"}},
+              {"id": "raised", "component": "Metric", "label": "Money raised", "value": {"@path": "/raised/value"}, "change": {"@path": "/raised/change"}, "tone": "danger"},
+              {"id": "source", "component": "Text", "text": "Source: fair-report.pdf, page 2", "variant": "caption"}
+            ],
+            "dataModel": {
+              "visitors": {"value": "3,120", "change": "+8% on last year"},
+              "stalls": {"value": "46"},
+              "raised": {"value": "£9,480", "change": "−3% on last year"}
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "grid_nested",
+      "kind": "nested",
+      "question": "What do the two membership plans include?",
+      "suits": "Two or three options, each in its own Card.",
+      "avoid": "The options differ on the same five or more points: use Table.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "grid_nested",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "plans", "source"]},
+              {"id": "heading", "component": "Heading", "text": "Membership plans", "level": "h2"},
+              {"id": "plans", "component": "Grid", "children": ["day", "full"], "columns": 2},
+              {"id": "day", "component": "Card", "title": "Day member", "description": "Weekdays until 5 pm", "children": ["day_text"]},
+              {"id": "day_text", "component": "Text", "text": "Use of the pool and the café. Classes cost extra."},
+              {"id": "full", "component": "Card", "title": "Full member", "description": "Any time", "children": ["full_text"]},
+              {"id": "full_text", "component": "Text", "text": "Pool, gym and four classes a month."},
+              {"id": "source", "component": "Text", "text": "Source: membership-leaflet.pdf, page 1", "variant": "caption"}
+            ],
+            "dataModel": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "grid_bound",
+      "kind": "bound",
+      "question": "Show the stock level of every paint colour.",
+      "suits": "One tile for each entry in the data.",
+      "avoid": "There are more than about twelve entries: use Table.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "grid_bound",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "tiles"]},
+              {"id": "heading", "component": "Heading", "text": "Paint in stock", "level": "h2"},
+              {"id": "tiles", "component": "Grid", "children": {"componentId": "colour", "path": "/colours"}, "columns": 4},
+              {"id": "colour", "component": "Metric", "label": {"@path": "name"}, "value": {"@path": "tins"}}
+            ],
+            "dataModel": {
+              "colours": [
+                {"name": "Harbour blue", "tins": "34 tins"},
+                {"name": "Slate", "tins": "12 tins"},
+                {"name": "Fern", "tins": "0 tins"},
+                {"name": "Chalk", "tins": "58 tins"}
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

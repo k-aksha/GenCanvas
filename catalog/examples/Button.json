@@ -1,0 +1,104 @@
+{
+  "format": 1,
+  "component": "Button",
+  "use": "Start something: ask a follow-up question, clear a form, open a dialog.",
+  "avoid": "Moving between views: use Tabs. An action the app does not handle, such as saving or sending.",
+  "examples": [
+    {
+      "id": "button_minimal",
+      "kind": "minimal",
+      "question": "Tell me about the tide mill.",
+      "suits": "One follow-up question worth asking.",
+      "avoid": "The follow-up is only a guess: leave it out.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "button_minimal",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["answer", "more"]},
+              {"id": "answer", "component": "Text", "text": "The tide mill was built in 1790 and worked until 1931."},
+              {"id": "more", "component": "Button", "label": "Ask why it closed", "action": {"event": {"name": "ask", "context": {"question": "Why did the tide mill close?"}}}}
+            ],
+            "dataModel": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "button_typical",
+      "kind": "typical",
+      "question": "How many members renewed?",
+      "suits": "One main follow-up and one lesser one.",
+      "avoid": "Both matter equally: use two secondary buttons.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "button_typical",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "answer", "next", "source"]},
+              {"id": "heading", "component": "Heading", "text": "Renewals this year", "level": "h2"},
+              {"id": "answer", "component": "Text", "text": "412 of 480 members renewed. Most who left had joined in the last two years."},
+              {"id": "next", "component": "Row", "children": ["who", "docs"]},
+              {"id": "who", "component": "Button", "label": "Show who left", "variant": "primary", "action": {"event": {"name": "ask", "context": {"question": "Which members did not renew this year?"}}}},
+              {"id": "docs", "component": "Button", "label": "Open documents", "variant": "link", "action": {"event": {"name": "open_documents"}}},
+              {"id": "source", "component": "Text", "text": "Source: members-2025.xlsx", "variant": "caption"}
+            ],
+            "dataModel": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "button_nested",
+      "kind": "nested",
+      "question": "I want to look up a plant.",
+      "suits": "The last thing in a form. It stays disabled until the form is valid.",
+      "avoid": "The form has nothing to check: leave out the checks.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "button_nested",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["form"]},
+              {"id": "form", "component": "Card", "title": "Look up a plant", "children": ["plant", "buttons"]},
+              {"id": "plant", "component": "TextField", "label": "Plant name", "value": {"@path": "/plant"}, "placeholder": "Sea holly", "@checks": [{"condition": {"@call": "required", "args": {"value": {"@path": "/plant"}}}, "message": "Enter a plant name."}]},
+              {"id": "buttons", "component": "Row", "children": ["go", "clear"]},
+              {"id": "go", "component": "Button", "label": "Look up plant", "variant": "primary", "@checks": [{"condition": {"@call": "required", "args": {"value": {"@path": "/plant"}}}, "message": "Enter a plant name first."}], "action": {"event": {"name": "ask", "context": {"question": {"@call": "formatString", "args": {"value": "What do the planting notes say about ${/plant}?"}}}}}},
+              {"id": "clear", "component": "Button", "label": "Clear", "action": {"event": {"name": "set_data", "context": {"path": "/plant", "value": ""}}}}
+            ],
+            "dataModel": {"plant": ""}
+          }
+        }
+      ]
+    },
+    {
+      "id": "button_bound",
+      "kind": "bound",
+      "question": "Which sites can I ask about?",
+      "suits": "A button for each entry in the data.",
+      "avoid": "There are more than six: use a Select and one Button.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "button_bound",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "sites"]},
+              {"id": "heading", "component": "Heading", "text": "Dig sites", "level": "h2"},
+              {"id": "sites", "component": "Row", "children": {"componentId": "site", "path": "/sites"}, "gap": "sm"},
+              {"id": "site", "component": "Button", "label": {"@path": "name"}, "action": {"event": {"name": "ask", "context": {"question": {"@call": "formatString", "args": {"value": "What was found at ${name}?"}}}}}}
+            ],
+            "dataModel": {"sites": [{"name": "Ash Barrow"}, {"name": "Long Field"}, {"name": "Priory Bank"}]}
+          }
+        }
+      ]
+    }
+  ]
+}

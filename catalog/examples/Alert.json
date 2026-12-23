@@ -1,0 +1,105 @@
+{
+  "format": 1,
+  "component": "Alert",
+  "use": "A message the reader must notice, such as a gap, a risk or a deadline.",
+  "avoid": "Ordinary information: use Text. More than one or two on a page.",
+  "examples": [
+    {
+      "id": "alert_minimal",
+      "kind": "minimal",
+      "question": "What is the staff bonus?",
+      "suits": "The documents do not have the answer.",
+      "avoid": "The documents answer part of it: give that part in Text.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "alert_minimal",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["missing"]},
+              {"id": "missing", "component": "Alert", "title": "Not in your documents", "message": "No passage mentions a staff bonus."}
+            ],
+            "dataModel": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "alert_typical",
+      "kind": "typical",
+      "question": "Can we use the old solvent?",
+      "suits": "An answer with a risk that must not be missed.",
+      "avoid": "There is no risk: use Text.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "alert_typical",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "risk", "answer", "source"]},
+              {"id": "heading", "component": "Heading", "text": "Using the old solvent", "level": "h2"},
+              {"id": "risk", "component": "Alert", "title": "Do not use solvent opened before March", "message": "It may have formed peroxides. Hand it to the safety officer.", "tone": "danger"},
+              {"id": "answer", "component": "Text", "text": "Newer bottles are safe for six months after opening."},
+              {"id": "source", "component": "Text", "text": "Source: solvent-notes.pdf, page 2", "variant": "caption"}
+            ],
+            "dataModel": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "alert_nested",
+      "kind": "nested",
+      "question": "Are we ready for the inspection?",
+      "suits": "A warning beside the figures it is about.",
+      "avoid": "The figures speak for themselves: leave the warning out.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "alert_nested",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "ready"]},
+              {"id": "heading", "component": "Heading", "text": "Inspection on 12 November", "level": "h2"},
+              {"id": "ready", "component": "Card", "title": "Paperwork", "children": ["done", "late"]},
+              {"id": "done", "component": "Progress", "label": "Forms complete", "value": {"@path": "/done"}},
+              {"id": "late", "component": "Alert", "title": "Two forms are overdue", "message": "The fire log and the lift certificate were due on 1 November.", "tone": "warning"}
+            ],
+            "dataModel": {"done": 82}
+          }
+        }
+      ]
+    },
+    {
+      "id": "alert_bound",
+      "kind": "bound",
+      "question": "Is there anything urgent in the ward report?",
+      "suits": "A message whose words come from the data.",
+      "avoid": "The list may be empty: say so in Text.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "alert_bound",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "notices"]},
+              {"id": "heading", "component": "Heading", "text": "Ward report", "level": "h2"},
+              {"id": "notices", "component": "Column", "children": {"componentId": "notice", "path": "/notices"}},
+              {"id": "notice", "component": "Alert", "title": {"@path": "title"}, "message": {"@path": "message"}, "tone": "warning"}
+            ],
+            "dataModel": {
+              "notices": [
+                {"title": "Low on saline", "message": "Four bags left. A delivery is due on Tuesday."},
+                {"title": "Bed 9 is out of use", "message": "The rail is being repaired."}
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

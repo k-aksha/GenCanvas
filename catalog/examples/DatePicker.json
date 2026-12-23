@@ -1,0 +1,102 @@
+{
+  "format": 1,
+  "component": "DatePicker",
+  "use": "Pick a date, a time or both.",
+  "avoid": "A period such as a quarter or a year: use Select. A date that is only shown: use Text.",
+  "examples": [
+    {
+      "id": "date_picker_minimal",
+      "kind": "minimal",
+      "question": "What was logged on a certain day?",
+      "suits": "One date.",
+      "avoid": "The date is a month or a year: use Select.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "date_picker_minimal",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["day", "go"]},
+              {"id": "day", "component": "DatePicker", "label": "Day", "value": {"@path": "/day"}},
+              {"id": "go", "component": "Button", "label": "Show the log", "action": {"event": {"name": "ask", "context": {"question": {"@call": "formatString", "args": {"value": "What was logged on ${/day}?"}}}}}}
+            ],
+            "dataModel": {"day": "2025-03-18"}
+          }
+        }
+      ]
+    },
+    {
+      "id": "date_picker_typical",
+      "kind": "typical",
+      "question": "Show bookings between two dates.",
+      "suits": "A start and an end, both needed.",
+      "avoid": "Common periods will do: use Select.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "date_picker_typical",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "dates", "go"]},
+              {"id": "heading", "component": "Heading", "text": "Bookings between two dates", "level": "h2"},
+              {"id": "dates", "component": "Row", "children": ["from", "to"]},
+              {"id": "from", "component": "DatePicker", "label": "From", "value": {"@path": "/from"}, "@checks": [{"condition": {"@call": "required", "args": {"value": {"@path": "/from"}}}, "message": "Choose a start date."}]},
+              {"id": "to", "component": "DatePicker", "label": "To", "value": {"@path": "/to"}, "@checks": [{"condition": {"@call": "required", "args": {"value": {"@path": "/to"}}}, "message": "Choose an end date."}]},
+              {"id": "go", "component": "Button", "label": "Show bookings", "variant": "primary", "@checks": [{"condition": {"@call": "required", "args": {"value": {"@path": "/from"}}}, "message": "Choose a start date first."}, {"condition": {"@call": "required", "args": {"value": {"@path": "/to"}}}, "message": "Choose an end date first."}], "action": {"event": {"name": "ask", "context": {"question": {"@call": "formatString", "args": {"value": "List the bookings from ${/from} to ${/to}."}}}}}}
+            ],
+            "dataModel": {"from": "2025-06-01", "to": ""}
+          }
+        }
+      ]
+    },
+    {
+      "id": "date_picker_nested",
+      "kind": "nested",
+      "question": "Which nurse was on duty at a certain time?",
+      "suits": "A time chosen together with something else, in a Card.",
+      "avoid": "The time does not matter: use the date kind.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "date_picker_nested",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["form"]},
+              {"id": "form", "component": "Card", "title": "Who was on duty?", "children": ["ward", "at", "go"]},
+              {"id": "ward", "component": "Select", "label": "Ward", "value": {"@path": "/ward"}, "style": "radio", "options": [{"label": "Maple", "value": "Maple"}, {"label": "Rowan", "value": "Rowan"}]},
+              {"id": "at", "component": "DatePicker", "label": "Date and time", "mode": "datetime", "value": {"@path": "/at"}, "@checks": [{"condition": {"@call": "required", "args": {"value": {"@path": "/at"}}}, "message": "Choose a date and time."}]},
+              {"id": "go", "component": "Button", "label": "Show who was on duty", "variant": "primary", "@checks": [{"condition": {"@call": "required", "args": {"value": {"@path": "/at"}}}, "message": "Choose a date and time first."}], "action": {"event": {"name": "ask", "context": {"question": {"@call": "formatString", "args": {"value": "Who was on duty on ${/ward} ward at ${/at}?"}}}}}}
+            ],
+            "dataModel": {"ward": "Rowan", "at": "2025-02-07T22:30"}
+          }
+        }
+      ]
+    },
+    {
+      "id": "date_picker_bound",
+      "kind": "bound",
+      "question": "What runs after a certain time?",
+      "suits": "A time that shows up in a sentence as it changes.",
+      "avoid": "Nothing else uses the value: leave out the sentence.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "date_picker_bound",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["after", "echo", "go"]},
+              {"id": "after", "component": "DatePicker", "label": "Leaving after", "mode": "time", "value": {"@path": "/after"}},
+              {"id": "echo", "component": "Text", "text": {"@call": "formatString", "args": {"value": "Buses after ${/after}."}}, "variant": "muted"},
+              {"id": "go", "component": "Button", "label": "Show buses", "action": {"event": {"name": "ask", "context": {"question": {"@call": "formatString", "args": {"value": "Which buses leave after ${/after}?"}}}}}}
+            ],
+            "dataModel": {"after": "18:15"}
+          }
+        }
+      ]
+    }
+  ]
+}

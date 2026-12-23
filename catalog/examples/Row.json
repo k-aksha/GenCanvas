@@ -1,0 +1,106 @@
+{
+  "format": 1,
+  "component": "Row",
+  "use": "Put a few small things side by side, such as buttons or short fields. They wrap when there is no room.",
+  "avoid": "Equal tiles: use Grid. Long text: use Column.",
+  "examples": [
+    {
+      "id": "row_minimal",
+      "kind": "minimal",
+      "question": "Show me the condition of the violin.",
+      "suits": "Two or three short labels next to each other.",
+      "avoid": "The labels need explaining: use a ListItem for each.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "row_minimal",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "labels"]},
+              {"id": "heading", "component": "Heading", "text": "Violin 14", "level": "h2"},
+              {"id": "labels", "component": "Row", "children": ["a", "b"]},
+              {"id": "a", "component": "Badge", "text": "Restrung", "tone": "success"},
+              {"id": "b", "component": "Badge", "text": "Bow missing", "tone": "warning"}
+            ],
+            "dataModel": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "row_typical",
+      "kind": "typical",
+      "question": "What can I look at next about the reef survey?",
+      "suits": "A choice of follow-up questions under an answer.",
+      "avoid": "There are more than three choices: use a Column of ListItem.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "row_typical",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "answer", "next", "source"]},
+              {"id": "heading", "component": "Heading", "text": "Reef survey, 2025", "level": "h2"},
+              {"id": "answer", "component": "Text", "text": "The survey counted 41 species, four more than the year before."},
+              {"id": "next", "component": "Row", "children": ["species", "method"]},
+              {"id": "species", "component": "Button", "label": "List the new species", "action": {"event": {"name": "ask", "context": {"question": "Which species were new in the 2025 reef survey?"}}}},
+              {"id": "method", "component": "Button", "label": "Explain the method", "variant": "link", "action": {"event": {"name": "ask", "context": {"question": "How was the 2025 reef survey carried out?"}}}},
+              {"id": "source", "component": "Text", "text": "Source: reef-survey-2025.pdf, page 3", "variant": "caption"}
+            ],
+            "dataModel": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "row_nested",
+      "kind": "nested",
+      "question": "Compare rainfall between two months.",
+      "suits": "Two short fields and one button that belong together, inside a Card.",
+      "avoid": "A form has more than three fields: put them in a Column.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "row_nested",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["form"]},
+              {"id": "form", "component": "Card", "title": "Compare two months", "children": ["fields", "go"]},
+              {"id": "fields", "component": "Row", "children": ["first", "second"], "gap": "md"},
+              {"id": "first", "component": "Select", "label": "First month", "value": {"@path": "/first"}, "options": [{"label": "March", "value": "March"}, {"label": "June", "value": "June"}, {"label": "October", "value": "October"}]},
+              {"id": "second", "component": "Select", "label": "Second month", "value": {"@path": "/second"}, "options": [{"label": "March", "value": "March"}, {"label": "June", "value": "June"}, {"label": "October", "value": "October"}]},
+              {"id": "go", "component": "Button", "label": "Compare rainfall", "variant": "primary", "action": {"event": {"name": "ask", "context": {"question": {"@call": "formatString", "args": {"value": "Compare rainfall in ${/first} and ${/second}."}}}}}}
+            ],
+            "dataModel": {"first": "March", "second": "October"}
+          }
+        }
+      ]
+    },
+    {
+      "id": "row_bound",
+      "kind": "bound",
+      "question": "Which languages does the front desk speak?",
+      "suits": "A short set of labels that comes from the data.",
+      "avoid": "The labels run to more than a dozen: write them as a sentence or a Table.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "row_bound",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "languages"]},
+              {"id": "heading", "component": "Heading", "text": "Languages at the front desk", "level": "h2"},
+              {"id": "languages", "component": "Row", "children": {"componentId": "language", "path": "/languages"}, "gap": "sm", "justify": "start"},
+              {"id": "language", "component": "Badge", "text": {"@path": "name"}}
+            ],
+            "dataModel": {"languages": [{"name": "English"}, {"name": "Tamil"}, {"name": "Portuguese"}, {"name": "Sign language"}]}
+          }
+        }
+      ]
+    }
+  ]
+}

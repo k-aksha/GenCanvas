@@ -1,0 +1,97 @@
+{
+  "format": 1,
+  "component": "Gauge",
+  "use": "One value on a scale, with a limit or a target.",
+  "avoid": "No limit or target is known: use Metric. A share of work done: use Progress.",
+  "examples": [
+    {
+      "id": "gauge_minimal",
+      "kind": "minimal",
+      "question": "How full is the car park?",
+      "suits": "One value and its limit.",
+      "avoid": "The value can pass the limit by a lot: use Metric.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "gauge_minimal",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["dial"]},
+              {"id": "dial", "component": "Gauge", "title": "Car park spaces taken", "value": {"@path": "/value"}, "max": 240}
+            ],
+            "dataModel": {"value": 187}
+          }
+        }
+      ]
+    },
+    {
+      "id": "gauge_typical",
+      "kind": "typical",
+      "question": "Are deliveries on time?",
+      "suits": "One value against a target, with the source.",
+      "avoid": "There is a value for each month: use LineChart.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "gauge_typical",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["answer", "dial", "source"]},
+              {"id": "answer", "component": "Text", "text": "91% of deliveries were on time, just under the target of 95%."},
+              {"id": "dial", "component": "Gauge", "title": "Deliveries on time, October", "value": {"@path": "/value"}, "max": 100, "target": 95, "unit": "%", "status": {"@path": "/status"}},
+              {"id": "source", "component": "Text", "text": "Source: delivery-log.xlsx", "variant": "caption"}
+            ],
+            "dataModel": {"value": 91, "status": "ready"}
+          }
+        }
+      ]
+    },
+    {
+      "id": "gauge_nested",
+      "kind": "nested",
+      "question": "Are both cold rooms at the right temperature?",
+      "suits": "Two values with their own scales, side by side.",
+      "avoid": "There are more than three: use Table.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "gauge_nested",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["rooms"]},
+              {"id": "rooms", "component": "Grid", "children": ["one", "two"], "columns": 2},
+              {"id": "one", "component": "Gauge", "title": "Cold room 1", "value": {"@path": "/one"}, "min": -10, "max": 10, "target": 2, "unit": "°C", "status": {"@path": "/status"}},
+              {"id": "two", "component": "Gauge", "title": "Cold room 2", "value": {"@path": "/two"}, "min": -10, "max": 10, "target": 2, "unit": "°C", "status": {"@path": "/status"}}
+            ],
+            "dataModel": {"one": 3, "two": -1, "status": "ready"}
+          }
+        }
+      ]
+    },
+    {
+      "id": "gauge_bound",
+      "kind": "bound",
+      "question": "How much of the water allowance is used?",
+      "suits": "A value that arrives after the page.",
+      "avoid": "The value is already known: write it in the first message.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "gauge_bound",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["dial"]},
+              {"id": "dial", "component": "Gauge", "title": "Water used this month", "value": {"@path": "/water/used"}, "max": 500, "target": 400, "unit": "m³", "status": {"@path": "/water/status"}}
+            ],
+            "dataModel": {"water": {"used": 0, "status": "loading"}}
+          }
+        },
+        {"version": "1.0", "updateDataModel": {"surfaceId": "gauge_bound", "path": "/water", "value": {"used": 318, "status": "ready"}}}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "format": 1,
+  "component": "ComboChart",
+  "use": "An amount and a rate over the same labels.",
+  "avoid": "Both measures have the same unit: use LineChart or BarChart.",
+  "examples": [
+    {
+      "id": "combo_chart_minimal",
+      "kind": "minimal",
+      "question": "How did revenue and margin move by quarter?",
+      "suits": "One amount and one percentage.",
+      "avoid": "There is only an amount: use BarChart.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "combo_chart_minimal",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["chart"]},
+              {"id": "chart", "component": "ComboChart", "title": "Revenue and margin by quarter", "labels": {"@path": "/labels"}, "bars": {"@path": "/bars"}, "lines": {"@path": "/lines"}}
+            ],
+            "dataModel": {
+              "labels": ["Q1", "Q2", "Q3", "Q4"],
+              "bars": [{"name": "Revenue", "values": [270, 305, 312, 353]}],
+              "lines": [{"name": "Margin", "values": [28, 31, 30, 35]}]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "combo_chart_typical",
+      "kind": "typical",
+      "question": "Are we getting more calls, and do we answer them?",
+      "suits": "An amount and its rate, with a sentence that says how they relate.",
+      "avoid": "The link between the two is the question: use ScatterChart.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "combo_chart_typical",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["answer", "chart", "source"]},
+              {"id": "answer", "component": "Text", "text": "Calls rose each month while the share answered fell."},
+              {"id": "chart", "component": "ComboChart", "title": "Calls received and share answered", "labels": {"@path": "/labels"}, "bars": {"@path": "/bars"}, "lines": {"@path": "/lines"}, "lineUnit": "%", "status": {"@path": "/status"}},
+              {"id": "source", "component": "Text", "text": "Source: phone-log.csv", "variant": "caption"}
+            ],
+            "dataModel": {
+              "labels": ["May", "Jun", "Jul", "Aug", "Sep"],
+              "bars": [{"name": "Calls", "values": [820, 910, 1040, 1180, 1310]}],
+              "lines": [{"name": "Answered", "values": [94, 92, 88, 83, 79]}],
+              "status": "ready"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "combo_chart_nested",
+      "kind": "nested",
+      "question": "Show the fish farm's harvest and survival.",
+      "suits": "The chart with its latest figures above it.",
+      "avoid": "The figures repeat the chart: leave them out.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "combo_chart_nested",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "tiles", "chart"]},
+              {"id": "heading", "component": "Heading", "text": "Fish farm", "level": "h2"},
+              {"id": "tiles", "component": "Grid", "children": ["harvest", "survival"], "columns": 2},
+              {"id": "harvest", "component": "Metric", "label": "Harvest, 2025", "value": {"@path": "/harvest"}},
+              {"id": "survival", "component": "Metric", "label": "Survival, 2025", "value": {"@path": "/survival"}},
+              {"id": "chart", "component": "ComboChart", "title": "Harvest and survival by year", "labels": {"@path": "/labels"}, "bars": {"@path": "/bars"}, "lines": {"@path": "/lines"}, "barUnit": "t", "lineUnit": "%", "status": {"@path": "/status"}}
+            ],
+            "dataModel": {
+              "harvest": "64 t",
+              "survival": "91%",
+              "labels": ["2022", "2023", "2024", "2025"],
+              "bars": [{"name": "Harvest", "values": [41, 48, 57, 64]}],
+              "lines": [{"name": "Survival", "values": [84, 86, 90, 91]}],
+              "status": "ready"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "combo_chart_bound",
+      "kind": "bound",
+      "question": "How do rainfall and humidity compare over the year?",
+      "suits": "Two measures kept together in one part of the data.",
+      "avoid": "One of them is missing: use BarChart for the other.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "combo_chart_bound",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["chart"]},
+              {"id": "chart", "component": "ComboChart", "title": "Rainfall and humidity by season", "labels": {"@path": "/weather/seasons"}, "bars": {"@path": "/weather/rain"}, "lines": {"@path": "/weather/humidity"}, "barUnit": "mm", "lineUnit": "%", "status": {"@path": "/weather/status"}}
+            ],
+            "dataModel": {
+              "weather": {
+                "seasons": ["Winter", "Spring", "Summer", "Autumn"],
+                "rain": [{"name": "Rainfall", "values": [240, 155, 60, 210]}],
+                "humidity": [{"name": "Humidity", "values": [82, 74, 61, 79]}],
+                "status": "ready"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

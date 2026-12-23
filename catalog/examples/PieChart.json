@@ -1,0 +1,96 @@
+{
+  "format": 1,
+  "component": "PieChart",
+  "use": "Shares of one whole, with two to six slices.",
+  "avoid": "More than six slices, or amounts that do not add up to a whole: use BarChart.",
+  "examples": [
+    {
+      "id": "pie_chart_minimal",
+      "kind": "minimal",
+      "question": "Where do the costs go?",
+      "suits": "A total split into a few parts.",
+      "avoid": "The parts are close in size: use BarChart.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "pie_chart_minimal",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["chart"]},
+              {"id": "chart", "component": "PieChart", "title": "Where costs go", "labels": {"@path": "/labels"}, "values": {"@path": "/values"}}
+            ],
+            "dataModel": {"labels": ["Salaries", "Rent", "Software"], "values": [62, 24, 14]}
+          }
+        }
+      ]
+    },
+    {
+      "id": "pie_chart_typical",
+      "kind": "typical",
+      "question": "What does the city recycle?",
+      "suits": "Shares with a sentence that names the largest.",
+      "avoid": "Shares change over time: use LineChart.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "pie_chart_typical",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["answer", "chart", "source"]},
+              {"id": "answer", "component": "Text", "text": "Paper makes up almost half of what is recycled."},
+              {"id": "chart", "component": "PieChart", "title": "Recycling by material, 2025", "labels": {"@path": "/labels"}, "values": {"@path": "/values"}, "unit": "t", "status": {"@path": "/status"}},
+              {"id": "source", "component": "Text", "text": "Source: waste-report.pdf, page 9", "variant": "caption"}
+            ],
+            "dataModel": {"labels": ["Paper", "Glass", "Metal", "Plastic"], "values": [4600, 2300, 1150, 1550], "status": "ready"}
+          }
+        }
+      ]
+    },
+    {
+      "id": "pie_chart_nested",
+      "kind": "nested",
+      "question": "How do the two cafés' sales split?",
+      "suits": "Two wholes to look at side by side.",
+      "avoid": "The difference between them is the point: use BarChart with the percent kind.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "pie_chart_nested",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["both"]},
+              {"id": "both", "component": "Grid", "children": ["harbour", "station"], "columns": 2},
+              {"id": "harbour", "component": "PieChart", "title": "Harbour café", "labels": {"@path": "/labels"}, "values": {"@path": "/harbour"}, "unit": "%", "status": {"@path": "/status"}},
+              {"id": "station", "component": "PieChart", "title": "Station café", "labels": {"@path": "/labels"}, "values": {"@path": "/station"}, "unit": "%", "status": {"@path": "/status"}}
+            ],
+            "dataModel": {"labels": ["Drinks", "Food", "Gifts"], "harbour": [48, 40, 12], "station": [71, 26, 3], "status": "ready"}
+          }
+        }
+      ]
+    },
+    {
+      "id": "pie_chart_bound",
+      "kind": "bound",
+      "question": "How is the choir made up?",
+      "suits": "Shares drawn as a full pie, from one part of the data.",
+      "avoid": "The number in each voice matters more than the share: use BarChart.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "pie_chart_bound",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["chart"]},
+              {"id": "chart", "component": "PieChart", "title": "Singers by voice", "labels": {"@path": "/choir/voices"}, "values": {"@path": "/choir/singers"}, "variant": "pie", "status": {"@path": "/choir/status"}}
+            ],
+            "dataModel": {"choir": {"voices": ["Soprano", "Alto", "Tenor", "Bass"], "singers": [18, 15, 7, 10], "status": "ready"}}
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "format": 1,
+  "component": "Progress",
+  "use": "How much of a known total is done, from 0 to 100.",
+  "avoid": "A figure that is not a share of a total: use Metric. A target on a scale: use Gauge.",
+  "examples": [
+    {
+      "id": "progress_minimal",
+      "kind": "minimal",
+      "question": "How far along is the scanning?",
+      "suits": "One share of a finished whole.",
+      "avoid": "The total is not known: say so in Text.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "progress_minimal",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["scan"]},
+              {"id": "scan", "component": "Progress", "label": "Pages scanned", "value": {"@path": "/scanned"}}
+            ],
+            "dataModel": {"scanned": 64}
+          }
+        }
+      ]
+    },
+    {
+      "id": "progress_typical",
+      "kind": "typical",
+      "question": "How is the fundraising going?",
+      "suits": "A share with the amounts behind it.",
+      "avoid": "There is a limit that can be passed: use Gauge.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "progress_typical",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "raised", "answer", "source"]},
+              {"id": "heading", "component": "Heading", "text": "Roof appeal", "level": "h2"},
+              {"id": "raised", "component": "Progress", "label": "Raised so far", "value": {"@path": "/share"}},
+              {"id": "answer", "component": "Text", "text": "£31,000 of the £50,000 needed has been raised."},
+              {"id": "source", "component": "Text", "text": "Source: appeal-update.pdf, page 1", "variant": "caption"}
+            ],
+            "dataModel": {"share": 62}
+          }
+        }
+      ]
+    },
+    {
+      "id": "progress_nested",
+      "kind": "nested",
+      "question": "How far is each team with its training?",
+      "suits": "A few shares together in a Card.",
+      "avoid": "There are more than five: use a horizontal BarChart.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "progress_nested",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["teams"]},
+              {"id": "teams", "component": "Card", "title": "First-aid training", "description": "Share of each team that has finished", "children": ["drivers", "kitchen", "office"]},
+              {"id": "drivers", "component": "Progress", "label": "Drivers", "value": {"@path": "/drivers"}},
+              {"id": "kitchen", "component": "Progress", "label": "Kitchen", "value": {"@path": "/kitchen"}},
+              {"id": "office", "component": "Progress", "label": "Office", "value": {"@path": "/office"}}
+            ],
+            "dataModel": {"drivers": 90, "kitchen": 45, "office": 100}
+          }
+        }
+      ]
+    },
+    {
+      "id": "progress_bound",
+      "kind": "bound",
+      "question": "Show progress on every chapter of the translation.",
+      "suits": "One bar for each entry in the data.",
+      "avoid": "The entries change over time: use LineChart.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "progress_bound",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "chapters"]},
+              {"id": "heading", "component": "Heading", "text": "Translation by chapter", "level": "h2"},
+              {"id": "chapters", "component": "Column", "children": {"componentId": "chapter", "path": "/chapters"}},
+              {"id": "chapter", "component": "Progress", "label": {"@path": "name"}, "value": {"@path": "done"}}
+            ],
+            "dataModel": {"chapters": [{"name": "The harbour", "done": 100}, {"name": "The storm", "done": 70}, {"name": "The letter", "done": 0}]}
+          }
+        }
+      ]
+    }
+  ]
+}

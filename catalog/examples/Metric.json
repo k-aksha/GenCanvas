@@ -1,0 +1,101 @@
+{
+  "format": 1,
+  "component": "Metric",
+  "use": "One headline figure, with its change or recent trend if known.",
+  "avoid": "Several categories: use BarChart. A sentence that happens to hold a number: use Text.",
+  "examples": [
+    {
+      "id": "metric_minimal",
+      "kind": "minimal",
+      "question": "How many trees were planted?",
+      "suits": "The answer is one number.",
+      "avoid": "The answer is a sentence: use Text.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "metric_minimal",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["trees"]},
+              {"id": "trees", "component": "Metric", "label": "Trees planted, 2025", "value": {"@path": "/trees"}}
+            ],
+            "dataModel": {"trees": "1,840"}
+          }
+        }
+      ]
+    },
+    {
+      "id": "metric_typical",
+      "kind": "typical",
+      "question": "What were ticket sales in June and how have they moved?",
+      "suits": "One figure, its change, and a small line of recent values.",
+      "avoid": "The shape over time is the point: use LineChart.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "metric_typical",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["sales", "source"]},
+              {"id": "sales", "component": "Metric", "label": "Ticket sales, June", "value": {"@path": "/value"}, "change": {"@path": "/change"}, "tone": "success", "trend": {"@path": "/trend"}, "status": {"@path": "/status"}},
+              {"id": "source", "component": "Text", "text": "Source: box-office.xlsx", "variant": "caption"}
+            ],
+            "dataModel": {"value": "€18,200", "change": "+12% on May", "trend": [11200, 12900, 12400, 15100, 16250, 18200], "status": "ready"}
+          }
+        }
+      ]
+    },
+    {
+      "id": "metric_nested",
+      "kind": "nested",
+      "question": "How is the clinic doing this month?",
+      "suits": "A few figures in a Grid.",
+      "avoid": "There are more than four: use Table.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "metric_nested",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "tiles"]},
+              {"id": "heading", "component": "Heading", "text": "Clinic in October", "level": "h2"},
+              {"id": "tiles", "component": "Grid", "children": ["seen", "wait", "missed"], "columns": 3},
+              {"id": "seen", "component": "Metric", "label": "Patients seen", "value": {"@path": "/seen"}},
+              {"id": "wait", "component": "Metric", "label": "Average wait", "value": {"@path": "/wait/value"}, "change": {"@path": "/wait/change"}, "tone": "danger"},
+              {"id": "missed", "component": "Metric", "label": "Missed visits", "value": {"@path": "/missed/value"}, "change": {"@path": "/missed/change"}, "tone": "success"}
+            ],
+            "dataModel": {"seen": "642", "wait": {"value": "19 min", "change": "+4 min"}, "missed": {"value": "31", "change": "−9"}}
+          }
+        }
+      ]
+    },
+    {
+      "id": "metric_bound",
+      "kind": "bound",
+      "question": "What is the lake level now?",
+      "suits": "A figure that arrives after the page: the first message shows it loading, the second fills it in.",
+      "avoid": "The figure is already known: write it in the first message.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "metric_bound",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["level"]},
+              {"id": "level", "component": "Metric", "label": "Lake level", "value": {"@path": "/level/value"}, "change": {"@path": "/level/change"}, "status": {"@path": "/level/status"}}
+            ],
+            "dataModel": {"level": {"value": "", "change": "", "status": "loading"}}
+          }
+        },
+        {
+          "version": "1.0",
+          "updateDataModel": {"surfaceId": "metric_bound", "path": "/level", "value": {"value": "3.42 m", "change": "−0.08 m since Monday", "status": "ready"}}
+        }
+      ]
+    }
+  ]
+}

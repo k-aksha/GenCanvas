@@ -1,0 +1,106 @@
+{
+  "format": 1,
+  "component": "ScatterChart",
+  "use": "Whether two numbers move together.",
+  "avoid": "One number for each category: use BarChart. A change over time: use LineChart.",
+  "examples": [
+    {
+      "id": "scatter_chart_minimal",
+      "kind": "minimal",
+      "question": "Do cheaper lamps sell better?",
+      "suits": "One group of paired numbers.",
+      "avoid": "There are fewer than about five pairs: use Table.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "scatter_chart_minimal",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["chart"]},
+              {"id": "chart", "component": "ScatterChart", "title": "Price and lamps sold", "series": {"@path": "/series"}, "xLabel": "Price", "yLabel": "Lamps sold"}
+            ],
+            "dataModel": {"series": [{"name": "Lamps", "points": [[4, 90], [6, 82], [9, 60], [12, 48], [15, 41], [19, 22]]}]}
+          }
+        }
+      ]
+    },
+    {
+      "id": "scatter_chart_typical",
+      "kind": "typical",
+      "question": "Does more practice lead to higher marks?",
+      "suits": "Paired numbers with a careful sentence about them.",
+      "avoid": "The claim is that one causes the other: a chart cannot show that.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "scatter_chart_typical",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["answer", "chart", "source"]},
+              {"id": "answer", "component": "Text", "text": "Pupils who practised more tended to score higher. This does not prove that practice was the reason."},
+              {"id": "chart", "component": "ScatterChart", "title": "Hours of practice and exam mark", "series": {"@path": "/series"}, "xLabel": "Hours a week", "yLabel": "Mark", "status": {"@path": "/status"}},
+              {"id": "source", "component": "Text", "text": "Source: music-exams.xlsx", "variant": "caption"}
+            ],
+            "dataModel": {
+              "series": [{"name": "Pupils", "points": [[1, 52], [2, 58], [2.5, 55], [3, 64], [4, 71], [5, 69], [6, 80], [7.5, 84]]}],
+              "status": "ready"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "scatter_chart_nested",
+      "kind": "nested",
+      "question": "Do large and small flats differ in heating cost?",
+      "suits": "Two groups to tell apart, in a Card.",
+      "avoid": "There are more than four groups: use Table.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "scatter_chart_nested",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heating"]},
+              {"id": "heating", "component": "Card", "title": "Heating", "description": "Each dot is one flat", "children": ["chart"]},
+              {"id": "chart", "component": "ScatterChart", "title": "Floor area and heating cost", "series": {"@path": "/series"}, "xLabel": "Area in m²", "yLabel": "Cost in € a month", "status": {"@path": "/status"}}
+            ],
+            "dataModel": {
+              "series": [
+                {"name": "Before 1980", "points": [[42, 96], [55, 118], [63, 131], [78, 164], [90, 182]]},
+                {"name": "After 1980", "points": [[45, 61], [58, 74], [70, 88], [84, 97], [96, 113]]}
+              ],
+              "status": "ready"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "scatter_chart_bound",
+      "kind": "bound",
+      "question": "Does altitude affect the tea harvest?",
+      "suits": "Pairs from one part of the data.",
+      "avoid": "One of the numbers is a date: use LineChart.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "scatter_chart_bound",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["chart"]},
+              {"id": "chart", "component": "ScatterChart", "title": "Altitude and tea picked", "series": {"@path": "/tea/fields"}, "xLabel": "Altitude in m", "yLabel": "Kilos a day", "status": {"@path": "/tea/status"}}
+            ],
+            "dataModel": {
+              "tea": {"fields": [{"name": "Fields", "points": [[620, 31], [740, 34], [910, 29], [1080, 24], [1250, 20], [1420, 17]]}], "status": "ready"}
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "format": 1,
+  "component": "Steps",
+  "use": "Stages in a fixed order, showing which one is active.",
+  "avoid": "Choices of equal rank: use Tabs. Instructions with long text: use Column. Numbers that fall by stage: use FunnelChart.",
+  "examples": [
+    {
+      "id": "steps_minimal",
+      "kind": "minimal",
+      "question": "Where is my passport application?",
+      "suits": "A process with one active stage.",
+      "avoid": "There is no order: use a list of ListItem.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "steps_minimal",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["stages"]},
+              {"id": "stages", "component": "Steps", "items": ["Received", "Checked", "Printed", "Posted"], "current": 1}
+            ],
+            "dataModel": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "steps_typical",
+      "kind": "typical",
+      "question": "What stage is the house sale at?",
+      "suits": "A process, with a sentence about what happens now.",
+      "avoid": "Only the current stage matters: use Badge.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "steps_typical",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "stages", "answer", "source"]},
+              {"id": "heading", "component": "Heading", "text": "Sale of 8 Tern Close", "level": "h2"},
+              {"id": "stages", "component": "Steps", "items": ["Offer accepted", "Survey", "Contracts signed", "Keys handed over"], "current": 2},
+              {"id": "answer", "component": "Text", "text": "The buyer's lawyer has the contracts. Signing is planned for 22 August."},
+              {"id": "source", "component": "Text", "text": "Source: sale-file.pdf, page 11", "variant": "caption"}
+            ],
+            "dataModel": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "steps_nested",
+      "kind": "nested",
+      "question": "Compare how far the two exhibitions are.",
+      "suits": "Two processes side by side.",
+      "avoid": "The stages have dates to compare: use Table.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "steps_nested",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["both"]},
+              {"id": "both", "component": "Grid", "children": ["glass", "maps"], "columns": 2},
+              {"id": "glass", "component": "Card", "title": "Glass and Light", "children": ["glass_steps"]},
+              {"id": "glass_steps", "component": "Steps", "items": ["Loans agreed", "Shipped", "Installed"], "current": 1},
+              {"id": "maps", "component": "Card", "title": "Lost Maps", "children": ["maps_steps"]},
+              {"id": "maps_steps", "component": "Steps", "items": ["Loans agreed", "Shipped", "Installed"], "current": 0}
+            ],
+            "dataModel": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "steps_bound",
+      "kind": "bound",
+      "question": "What are the stages of cheese making?",
+      "suits": "Stage names from the data.",
+      "avoid": "The active stage must change with the data: it cannot, because current is a plain number.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "steps_bound",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "stages", "source"]},
+              {"id": "heading", "component": "Heading", "text": "Making the hard cheese", "level": "h2"},
+              {"id": "stages", "component": "Steps", "items": {"@path": "/stages"}, "current": 0},
+              {"id": "source", "component": "Text", "text": "Source: dairy-notes.pdf, page 8", "variant": "caption"}
+            ],
+            "dataModel": {"stages": ["Warm the milk", "Add rennet", "Cut the curd", "Press", "Age for six months"]}
+          }
+        }
+      ]
+    }
+  ]
+}

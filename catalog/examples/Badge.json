@@ -1,0 +1,106 @@
+{
+  "format": 1,
+  "component": "Badge",
+  "use": "A one or two word status or category.",
+  "avoid": "A sentence, or anything to press. Colour alone never carries the meaning: the word does.",
+  "examples": [
+    {
+      "id": "badge_minimal",
+      "kind": "minimal",
+      "question": "Is the boiler certificate valid?",
+      "suits": "One status.",
+      "avoid": "The status needs a reason: use Alert.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "badge_minimal",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "state"]},
+              {"id": "heading", "component": "Heading", "text": "Boiler certificate", "level": "h2"},
+              {"id": "state", "component": "Badge", "text": "Valid", "tone": "success"}
+            ],
+            "dataModel": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "badge_typical",
+      "kind": "typical",
+      "question": "What is the status of the grant application?",
+      "suits": "A status next to a short explanation.",
+      "avoid": "There are several statuses in order: use Steps.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "badge_typical",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "state", "answer", "source"]},
+              {"id": "heading", "component": "Heading", "text": "Grant application", "level": "h2"},
+              {"id": "state", "component": "Badge", "text": "In review", "tone": "info"},
+              {"id": "answer", "component": "Text", "text": "The panel meets on 9 October and will reply within a week."},
+              {"id": "source", "component": "Text", "text": "Source: grant-letter.pdf, page 1", "variant": "caption"}
+            ],
+            "dataModel": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "badge_nested",
+      "kind": "nested",
+      "question": "Which allergens are in the lentil soup?",
+      "suits": "Several labels in a Row inside a Card.",
+      "avoid": "Every item in a long menu has labels: use Table.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "badge_nested",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["soup"]},
+              {"id": "soup", "component": "Card", "title": "Lentil soup", "description": "Served with flatbread", "children": ["labels"]},
+              {"id": "labels", "component": "Row", "children": ["celery", "wheat", "dairy"], "gap": "sm"},
+              {"id": "celery", "component": "Badge", "text": "Celery", "tone": "warning"},
+              {"id": "wheat", "component": "Badge", "text": "Wheat", "tone": "warning"},
+              {"id": "dairy", "component": "Badge", "text": "No dairy", "tone": "neutral"}
+            ],
+            "dataModel": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "badge_bound",
+      "kind": "bound",
+      "question": "Which exhibits are open today?",
+      "suits": "A status for each entry in the data.",
+      "avoid": "The entries also have times and places: use Table.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "badge_bound",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "exhibits"]},
+              {"id": "heading", "component": "Heading", "text": "Exhibits today", "level": "h2"},
+              {"id": "exhibits", "component": "Column", "children": {"componentId": "exhibit", "path": "/exhibits"}, "gap": "sm"},
+              {"id": "exhibit", "component": "Row", "children": ["name", "state"], "justify": "spaceBetween"},
+              {"id": "name", "component": "Text", "text": {"@path": "name"}},
+              {"id": "state", "component": "Badge", "text": {"@path": "state"}}
+            ],
+            "dataModel": {
+              "exhibits": [{"name": "Deep Sea", "state": "Open"}, {"name": "Early Flight", "state": "Closed"}, {"name": "Paper and Ink", "state": "Open"}]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

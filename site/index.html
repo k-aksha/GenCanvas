@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GenCanvas: your knowledge base, on your own computer</title>
+<meta name="description" content="A private knowledge base on your own computer. Ask your documents and get charts, tables and short answers. Works offline. Open source, no login.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="GenCanvas">
+<meta property="og:description" content="A private knowledge base on your own computer. Ask your documents and get charts, tables and short answers. Works offline. Open source, no login.">
+<meta property="og:image" content="media/share.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="links.js" defer></script>
+<script src="page.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header>
+  <a class="name" href="#main"><img src="favicon.svg" width="28" height="28" alt="">GenCanvas</a>
+  <nav aria-label="Page">
+    <a href="#how">How it works</a>
+    <a href="#agents">Agents</a>
+    <a href="#install">Install</a>
+  </nav>
+  <span class="social">
+      <a data-link="linkedin" aria-label="LinkedIn" title="LinkedIn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M5 2h14a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3zm1.200 8v8h2.600v-8zm1.300-4.200a1.550 1.550 0 1 0 0 3.100 1.550 1.550 0 0 0 0-3.100zM10.600 10v8h2.600v-4.300c0-1.200.6-1.900 1.600-1.900s1.400.7 1.400 1.900V18h2.600v-4.900c0-2.200-1.200-3.300-2.900-3.300-1.300 0-2.200.6-2.700 1.400V10z"/></svg></a>
+      <a data-link="instagram" aria-label="Instagram" title="Instagram" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M7.500 3h9A4.500 4.500 0 0 1 21 7.500v9a4.500 4.500 0 0 1-4.500 4.500h-9A4.500 4.500 0 0 1 3 16.500v-9A4.500 4.500 0 0 1 7.500 3zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/><circle cx="17.200" cy="6.800" r="1.300"/></svg></a>
+      <a data-link="github" aria-label="GitHub" title="GitHub" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  </span>
+</header>
+
+<main id="main" tabindex="-1">
+<section class="hero">
+  <div>
+    <h1>Keep your knowledge <span class="found">local</span>. Decide with it.</h1>
+    <p>A private knowledge base on your own computer.</p>
+    <p class="go"><a class="button" data-link="github" href="https://github.com/k-aksha">View on GitHub</a></p>
+  </div>
+  <div class="ring" role="group" aria-label="The GenCanvas menu. Choose a piece to read what it does.">
+      <svg class="pieces" viewBox="0 0 480 480" aria-hidden="true"><path d="M151.07 21.39A236 236 0 0 1 328.93 21.39L283.77 130.42A118 118 0 0 0 196.23 130.42Z"/><path d="M331.7 22.54A236 236 0 0 1 457.46 148.3L348.43 193.46A118 118 0 0 0 286.54 131.57Z"/><path d="M458.61 151.07A236 236 0 0 1 458.61 328.93L349.58 283.77A118 118 0 0 0 349.58 196.23Z"/><path d="M457.46 331.7A236 236 0 0 1 331.7 457.46L286.54 348.43A118 118 0 0 0 348.43 286.54Z"/><path d="M328.93 458.61A236 236 0 0 1 151.07 458.61L196.23 349.58A118 118 0 0 0 283.77 349.58Z"/><path d="M148.3 457.46A236 236 0 0 1 22.54 331.7L131.57 286.54A118 118 0 0 0 193.46 348.43Z"/><path d="M21.39 328.93A236 236 0 0 1 21.39 151.07L130.42 196.23A118 118 0 0 0 130.42 283.77Z"/><path d="M22.54 148.3A236 236 0 0 1 148.3 22.54L193.46 131.57A118 118 0 0 0 131.57 193.46Z"/></svg>
+      <button type="button" style="left:50%;top:12.71%" data-about="Start with an empty canvas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v11h-8l-4 4v-4H5zM9 10.500h6"/></svg>New question</button>
+      <button type="button" style="left:76.37%;top:23.63%" data-about="PDF, Markdown or text files"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 8v8M8 12h8"/></svg>Add documents</button>
+      <button type="button" style="left:87.29%;top:50%" data-about="The files your answers come from"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg>Knowledge base</button>
+      <button type="button" style="left:76.37%;top:76.37%" data-about="Every answer, to open again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 102.500-5.800M4 4v4h4M12 8v4l3 2"/></svg>History</button>
+      <button type="button" style="left:50%;top:87.29%" data-about="How well files were read and answers made"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 20v-7M12 20V5M17 20v-10"/></svg>Metrics</button>
+      <button type="button" style="left:23.63%;top:76.37%" data-about="Guides for using GenCanvas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7c-2-1.500-4.500-2-8-2v13c3.500 0 6 .5 8 2 2-1.500 4.500-2 8-2V5c-3.500 0-6 .5-8 2zM12 7v13"/></svg>Docs</button>
+      <button type="button" style="left:12.71%;top:50%" data-about="Dark mode, the model and agents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 5.6L10.7 3.1L13.3 3.1L13.5 5.6L15.4 6.4L17.4 4.8L19.2 6.6L17.6 8.6L18.4 10.5L20.9 10.7L20.9 13.3L18.4 13.5L17.6 15.4L19.2 17.4L17.4 19.2L15.4 17.6L13.5 18.4L13.3 20.9L10.7 20.9L10.5 18.4L8.6 17.6L6.6 19.2L4.8 17.4L6.4 15.4L5.6 13.5L3.1 13.3L3.1 10.7L5.6 10.5L6.4 8.6L4.8 6.6L6.6 4.8L8.6 6.4zM12 9.2a2.8 2.8 0 100 5.6 2.8 2.8 0 000-5.6z"/></svg>Settings</button>
+      <button type="button" style="left:23.63%;top:23.63%" data-about="A short introduction"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM15.500 8.500l-2 5-5 2 2-5z"/></svg>Getting started</button>
+      <p class="mid"><svg class="orb" viewBox="0 0 16 16" aria-hidden="true"><g><ellipse class="gap" cx="6.53" cy="12.33" rx="5.34" ry="2.42" transform="rotate(18.7 6.53 12.33)"/><ellipse cx="6.53" cy="12.33" rx="4.79" ry="1.87" transform="rotate(18.7 6.53 12.33)" opacity="0.53"/></g><g><ellipse class="gap" cx="7.49" cy="9.5" rx="7.23" ry="3.15" transform="rotate(18.7 7.49 9.5)"/><ellipse cx="7.49" cy="9.5" rx="6.68" ry="2.6" transform="rotate(18.7 7.49 9.5)" opacity="0.66"/></g><g><ellipse class="gap" cx="8.51" cy="6.5" rx="7.23" ry="3.15" transform="rotate(18.7 8.51 6.5)"/><ellipse cx="8.51" cy="6.5" rx="6.68" ry="2.6" transform="rotate(18.7 8.51 6.5)" opacity="0.79"/></g><g><ellipse class="gap" cx="9.47" cy="3.67" rx="5.34" ry="2.42" transform="rotate(18.7 9.47 3.67)"/><ellipse cx="9.47" cy="3.67" rx="4.79" ry="1.87" transform="rotate(18.7 9.47 3.67)" opacity="1"/></g></svg><strong>GenCanvas</strong><span>Everything in one ring</span></p>
+      <button type="button" class="play" aria-label="Pause the animation" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></button>
+  </div>
+</section>
+
+<figure class="demo">
+  <video id="film" controls muted playsinline preload="metadata" width="1920" height="1080" poster="media/launch-poster.jpg" src="media/launch.mp4" aria-label="GenCanvas launch film, 32 seconds, with a voice, music and sound effects" aria-describedby="film-text"></video>
+  <p id="film-text" hidden>Paperwork drifts around the words “Your answers are buried in reports, invoices and contracts.” The pages are pulled together and become the GenCanvas orb, “a private knowledge base on your own computer”. Someone types “Compare sales by region” and a bar chart grows. A line chart, a heatmap and a gauge follow. A short A2UI message turns over and becomes a chart: “Answers arrive as interface.” On teal, a wireless sign is crossed out: “Unplug it. It still answers.” You and your AI agent connect to the same orb, over MCP, read only. It ends with “Keep your knowledge local. Decide with it.” The charts are redrawn from the app’s real answers about an invented company. The voice, generated by AI, says: “Your answers are buried in reports, invoices and contracts. This is GenCanvas. A private knowledge base, on your own computer. Ask a question, and watch the answer draw itself. Trends. Patterns. Targets. Not a wall of text. A real interface. Unplug it. It still answers. And your AI agents can use it too. Keep your knowledge local. Decide with it.”</p>
+</figure>
+
+<section aria-label="Why local">
+  <ul class="cards three">
+    <li class="card"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="21" width="30" height="21" rx="5"/><path d="M15 21v-6a9 9 0 0 1 18 0v6M24 29v5"/></svg><h2 class="small">Private first</h2><p>Your files, questions and answers stay on your computer. No login, no tracking.</p></li>
+    <li class="card"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 19a27 27 0 0 1 36 0M13 27a17 17 0 0 1 22 0M20 34.500a7 7 0 0 1 8 0M9 6l30 36"/></svg><h2 class="small">Works offline</h2><p>After setup, unplug it. We blocked the internet and it still read a report and drew a chart.</p></li>
+    <li class="card"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M17 14 6 24l11 10M31 14l11 10-11 10M27 9l-6 30"/></svg><h2 class="small">Open source</h2><p>Free to use, read and change, under the Apache 2.0 licence.</p></li>
+  </ul>
+</section>
+
+<section id="ask">
+  <h2>Pick a question</h2>
+  <div class="gallery">
+    <div class="questions" role="group" aria-label="Questions">
+      <button type="button" aria-pressed="true" aria-controls="a-line">How did revenue change month by month in 2025?</button>
+      <button type="button" aria-pressed="false" aria-controls="a-bar">Compare sales by region</button>
+      <button type="button" aria-pressed="false" aria-controls="a-pie">What share of our costs goes to each category?</button>
+      <button type="button" aria-pressed="false" aria-controls="a-combo">Show revenue and margin by quarter</button>
+      <button type="button" aria-pressed="false" aria-controls="a-heat">How do support calls vary by day and hour?</button>
+      <button type="button" aria-pressed="false" aria-controls="a-gauge">What is our on-time delivery rate?</button>
+      <button type="button" aria-pressed="false" aria-controls="a-radar">Compare Acme and Bolt on the supplier scores</button>
+      <button type="button" aria-pressed="false" aria-controls="a-table">List the overdue invoices</button>
+    </div>
+    <div class="answers" aria-live="polite">
+      <div id="a-line"><picture><source media="(max-width: 520px) and (prefers-color-scheme: dark)" srcset="media/n-line-dark.png" width="688" height="694"><source media="(max-width: 520px)" srcset="media/n-line-light.png" width="688" height="694"><source media="(prefers-color-scheme: dark)" srcset="media/a-line-dark.png"><img src="media/a-line-light.png" width="724" height="371" loading="lazy" alt="Answer to “How did revenue change month by month in 2025?”: A line chart of monthly revenue in 2025, rising from $84,000 in January to $122,000 in December."></picture></div>
+      <div id="a-bar"><picture><source media="(max-width: 520px) and (prefers-color-scheme: dark)" srcset="media/n-bar-dark.png" width="688" height="694"><source media="(max-width: 520px)" srcset="media/n-bar-light.png" width="688" height="694"><source media="(prefers-color-scheme: dark)" srcset="media/a-bar-dark.png"><img src="media/a-bar-light.png" width="724" height="371" loading="lazy" alt="Answer to “Compare sales by region”: A bar chart comparing 2024 and 2025 sales for North, South, East and West. South fell and the other three grew."></picture></div>
+      <div id="a-pie"><picture><source media="(max-width: 520px) and (prefers-color-scheme: dark)" srcset="media/n-pie-dark.png" width="688" height="694"><source media="(max-width: 520px)" srcset="media/n-pie-light.png" width="688" height="694"><source media="(prefers-color-scheme: dark)" srcset="media/a-pie-dark.png"><img src="media/a-pie-light.png" width="724" height="371" loading="lazy" alt="Answer to “What share of our costs goes to each category?”: A pie chart of the share of operating costs in each category."></picture></div>
+      <div id="a-combo"><picture><source media="(max-width: 520px) and (prefers-color-scheme: dark)" srcset="media/n-combo-dark.png" width="688" height="700"><source media="(max-width: 520px)" srcset="media/n-combo-light.png" width="688" height="700"><source media="(prefers-color-scheme: dark)" srcset="media/a-combo-dark.png"><img src="media/a-combo-light.png" width="724" height="371" loading="lazy" alt="Answer to “Show revenue and margin by quarter”: Bars for revenue in each quarter with a line for margin."></picture></div>
+      <div id="a-heat"><picture><source media="(max-width: 520px) and (prefers-color-scheme: dark)" srcset="media/n-heat-dark.png" width="688" height="700"><source media="(max-width: 520px)" srcset="media/n-heat-light.png" width="688" height="700"><source media="(prefers-color-scheme: dark)" srcset="media/a-heat-dark.png"><img src="media/a-heat-light.png" width="724" height="371" loading="lazy" alt="Answer to “How do support calls vary by day and hour?”: A heatmap of support calls from Monday to Friday, busiest from 10 to 11 in the morning."></picture></div>
+      <div id="a-gauge"><picture><source media="(max-width: 520px) and (prefers-color-scheme: dark)" srcset="media/n-gauge-dark.png" width="688" height="664"><source media="(max-width: 520px)" srcset="media/n-gauge-light.png" width="688" height="664"><source media="(prefers-color-scheme: dark)" srcset="media/a-gauge-dark.png"><img src="media/a-gauge-light.png" width="724" height="294" loading="lazy" alt="Answer to “What is our on-time delivery rate?”: A gauge of the on-time delivery rate against its target."></picture></div>
+      <div id="a-radar"><picture><source media="(max-width: 520px) and (prefers-color-scheme: dark)" srcset="media/n-radar-dark.png" width="688" height="731"><source media="(max-width: 520px)" srcset="media/n-radar-light.png" width="688" height="731"><source media="(prefers-color-scheme: dark)" srcset="media/a-radar-dark.png"><img src="media/a-radar-light.png" width="724" height="390" loading="lazy" alt="Answer to “Compare Acme and Bolt on the supplier scores”: A radar chart comparing two suppliers on each score."></picture></div>
+      <div id="a-table"><picture><source media="(max-width: 520px) and (prefers-color-scheme: dark)" srcset="media/n-table-dark.png" width="688" height="730"><source media="(max-width: 520px)" srcset="media/n-table-light.png" width="688" height="730"><source media="(prefers-color-scheme: dark)" srcset="media/a-table-dark.png"><img src="media/a-table-light.png" width="724" height="320" loading="lazy" alt="Answer to “List the overdue invoices”: A sentence and a table with three overdue invoices, their customers, amounts and days late."></picture></div>
+    </div>
+  </div>
+</section>
+
+<section id="a2ui">
+  <h2>A2UI harness</h2>
+  <p class="lead">A small model plans the answer. Code checks the plan and corrects slips, then sends it as A2UI, an open format for “agent to UI”.</p>
+  <div class="turns">
+    <figure class="card"><figcaption>What is sent to the page</figcaption>
+<pre tabindex="0" aria-label="Shortened A2UI message"><code>{
+  "component": "BarChart",
+  "title": "Sales by region",
+  "unit": "$",
+  "labels": ["North", "South", …],
+  "series": [
+    { "name": "2024", "values": [310000, …] },
+    { "name": "2025", "values": [352000, …] }
+  ]
+}</code></pre></figure>
+    <svg class="arrow" viewBox="0 0 48 24" aria-hidden="true"><path d="M2 12h42M34 3l10 9-10 9"/></svg>
+    <figure><figcaption>What you see</figcaption><picture><source media="(max-width: 520px) and (prefers-color-scheme: dark)" srcset="media/n-bar-dark.png" width="688" height="694"><source media="(max-width: 520px)" srcset="media/n-bar-light.png" width="688" height="694"><source media="(prefers-color-scheme: dark)" srcset="media/a-bar-dark.png"><img src="media/a-bar-light.png" width="724" height="371" loading="lazy" alt="The bar chart drawn from that message: sales by region in 2024 and 2025."></picture></figure>
+  </div>
+</section>
+
+<section id="real">
+  <h2>See it for real</h2>
+  <p class="lead">A screen recording of the app, not sped up.</p>
+  <figure class="demo">
+  <video id="demo" controls muted playsinline preload="none" width="1920" height="1080" poster="media/poster-light.jpg" src="media/demo-light.mp4" aria-label="Demo of GenCanvas, 27 seconds, no sound" aria-describedby="demo-text"></video>
+  <p id="demo-text" hidden>An empty canvas has an orb in the middle. The Option key opens a ring of eight choices around it, and the arrow keys move through them. The ring closes. Someone types “How did revenue change month by month in 2025?” After about three seconds a line chart appears, rising from $84,000 in January to $122,000 in December, with its source, page 1 of the report. They open the passage the figures came from. Then they type “Compare sales by region”, and a bar chart compares 2024 with 2025 for four regions.</p>
+</figure>
+</section>
+
+<section id="how">
+  <h2>What happens on your computer</h2>
+  <div class="machine">
+    <p class="where">Everything inside this frame runs locally</p>
+    <ol class="flow">
+      <li class="card"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M12 5h16l9 9v29H12zM28 5v9h9M18 24h13M18 31h13"/></svg><h3>You add a file</h3><p>PDF, Markdown or plain text.</p></li>
+      <li class="card"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 11h32v26H8zM8 20h32M8 28h32M19 11v26M29 11v26"/></svg><h3>It is read once</h3><p>Text becomes passages. Tables keep their figures.</p></li>
+      <li class="card"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><circle cx="21" cy="21" r="13"/><path d="m31 31 11 11M15 21h12M21 15v12"/></svg><h3>You ask</h3><p>Search finds the passages and tables that fit.</p></li>
+      <li class="card"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18"/><path d="m16 25 6 6 11-13"/></svg><h3>The evidence is checked</h3><p>Too thin? It searches once more.</p></li>
+      <li class="card"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M7 41h34M12 35V23M21 35V11M30 35V18M39 35V7"/></svg><h3>Code draws it</h3><p>The model picks the view. Code fills in the numbers.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="agents">
+  <h2>One knowledge base. Your agents can use it too.</h2>
+  <div class="hub card">
+    <ul><li><strong>You</strong>Type, talk or use the ring</li><li><strong>Your AI agent</strong>Connects over MCP</li><li class="soon"><strong>Online models</strong>Planned, not available yet</li></ul>
+    <svg class="arrow" viewBox="0 0 48 24" aria-hidden="true"><path d="M2 12h42M34 3l10 9-10 9"/></svg>
+    <div class="core"><img src="favicon.svg" width="112" height="112" alt=""><strong>Your knowledge base</strong><span>on your computer</span></div>
+  </div>
+  <ul class="cards three plain">
+    <li><h3>You choose what it sees</h3><p>Off until you switch it on, with documents picked for each agent.</p></li>
+    <li><h3>It can only read</h3><p>An agent cannot add, change or remove anything.</p></li>
+    <li><h3>Know where it goes</h3><p>If your agent uses an online model, what it reads goes to that company.</p></li>
+  </ul>
+</section>
+
+<section id="install">
+  <h2>Install</h2>
+  <ol class="cards three">
+    <li class="card"><h3>Get three free programs</h3><p><a href="https://ollama.com">Ollama</a> runs the models, <a href="https://docs.astral.sh/uv/">uv</a> runs the server, <a href="https://nodejs.org">Node</a> 20.19 or later builds the pages.</p></li>
+    <li class="card"><h3>Start GenCanvas</h3><p>Download the project<span data-with="repository" hidden> from its <a data-link="repository">repository</a></span>, then in its folder run:</p><pre tabindex="0"><code>./gencanvas</code></pre></li>
+    <li class="card"><h3>Add a file and ask</h3><p>It downloads about 4 GB the first time, and asks before it starts.</p></li>
+  </ol>
+  <p class="note center">Needs about 6 GB of free memory and 8 GB of disk. Answers in English only.</p>
+</section>
+</main>
+
+<footer>
+  <p>© uxindian <span class="bar" aria-hidden="true"></span> Open source. GenCanvas is free to use.</p>
+  <nav class="social" aria-label="Profiles" data-links hidden>
+    <a data-link="linkedin" aria-label="LinkedIn" title="LinkedIn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M5 2h14a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3zm1.200 8v8h2.600v-8zm1.300-4.200a1.550 1.550 0 1 0 0 3.100 1.550 1.550 0 0 0 0-3.100zM10.600 10v8h2.600v-4.300c0-1.200.6-1.900 1.600-1.900s1.400.7 1.400 1.900V18h2.600v-4.900c0-2.200-1.200-3.300-2.900-3.300-1.300 0-2.200.6-2.700 1.400V10z"/></svg></a>
+    <a data-link="instagram" aria-label="Instagram" title="Instagram" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M7.500 3h9A4.500 4.500 0 0 1 21 7.500v9a4.500 4.500 0 0 1-4.500 4.500h-9A4.500 4.500 0 0 1 3 16.500v-9A4.500 4.500 0 0 1 7.500 3zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/><circle cx="17.200" cy="6.800" r="1.300"/></svg></a>
+  </nav>
+</footer>
+</body>
+</html>

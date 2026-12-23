@@ -1,0 +1,108 @@
+{
+  "format": 1,
+  "component": "Column",
+  "use": "Stack things one under the other. The root of every page.",
+  "avoid": "Things that belong side by side: use Row for a few controls, Grid for equal tiles.",
+  "examples": [
+    {
+      "id": "column_minimal",
+      "kind": "minimal",
+      "question": "What time does the pharmacy open?",
+      "suits": "A short answer with a title and one sentence.",
+      "avoid": "The answer is a single figure: use Metric.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "column_minimal",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "answer"]},
+              {"id": "heading", "component": "Heading", "text": "Pharmacy opening time", "level": "h2"},
+              {"id": "answer", "component": "Text", "text": "The pharmacy opens at 8:30 on weekdays and 10:00 on Saturdays."}
+            ],
+            "dataModel": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "column_typical",
+      "kind": "typical",
+      "question": "How should volunteers store the seed trays?",
+      "suits": "A short explanation that ends with its source.",
+      "avoid": "The content is a list of records: use Table.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "column_typical",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "answer", "more", "source"]},
+              {"id": "heading", "component": "Heading", "text": "Storing seed trays", "level": "h2"},
+              {"id": "answer", "component": "Text", "text": "Keep trays off the floor, away from the heater, and covered until the first shoots show."},
+              {"id": "more", "component": "Text", "text": "Trays with mould go in the green bin, not back on the shelf."},
+              {"id": "source", "component": "Text", "text": "Source: volunteer-handbook.pdf, page 12", "variant": "caption"}
+            ],
+            "dataModel": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "column_nested",
+      "kind": "nested",
+      "question": "Tell me about the two ferry routes.",
+      "suits": "Two related groups, each with its own title, spaced further apart than the text inside them.",
+      "avoid": "The two groups hold the same kind of figures: use a Table so they can be compared.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "column_nested",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "routes", "source"]},
+              {"id": "heading", "component": "Heading", "text": "The two ferry routes", "level": "h2"},
+              {"id": "routes", "component": "Column", "children": ["north", "south"], "gap": "lg"},
+              {"id": "north", "component": "Column", "children": ["north_title", "north_text"], "gap": "sm"},
+              {"id": "north_title", "component": "Heading", "text": "North route", "level": "h3"},
+              {"id": "north_text", "component": "Text", "text": "Runs all year and carries cars. The crossing takes 50 minutes."},
+              {"id": "south", "component": "Column", "children": ["south_title", "south_text"], "gap": "sm"},
+              {"id": "south_title", "component": "Heading", "text": "South route", "level": "h3"},
+              {"id": "south_text", "component": "Text", "text": "Runs from April to October, for foot passengers only."},
+              {"id": "source", "component": "Text", "text": "Source: harbour-guide.pdf, page 4", "variant": "caption"}
+            ],
+            "dataModel": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "column_bound",
+      "kind": "bound",
+      "question": "Who is on the night shift this week?",
+      "suits": "A list whose length is not known in advance: one component is repeated for each entry in the data.",
+      "avoid": "There are three or more facts for each entry: use Table.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "column_bound",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "people"]},
+              {"id": "heading", "component": "Heading", "text": "Night shift this week", "level": "h2"},
+              {"id": "people", "component": "Column", "children": {"componentId": "person", "path": "/people"}, "gap": "sm"},
+              {"id": "person", "component": "ListItem", "title": {"@path": "name"}, "meta": {"@path": "night"}}
+            ],
+            "dataModel": {
+              "people": [{"name": "Oren Vale", "night": "Monday"}, {"name": "Mina Castellan", "night": "Wednesday"}, {"name": "Tariq Osei", "night": "Friday"}]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

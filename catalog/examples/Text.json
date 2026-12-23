@@ -1,0 +1,101 @@
+{
+  "format": 1,
+  "component": "Text",
+  "use": "Sentences: an explanation, a note or a source line.",
+  "avoid": "Several records with the same fields: use Table. A warning: use Alert.",
+  "examples": [
+    {
+      "id": "text_minimal",
+      "kind": "minimal",
+      "question": "Can I bring my dog to the archive?",
+      "suits": "A direct answer in one sentence.",
+      "avoid": "The answer is one number: use Metric.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "text_minimal",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["answer"]},
+              {"id": "answer", "component": "Text", "text": "Only assistance dogs are allowed in the archive."}
+            ],
+            "dataModel": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "text_typical",
+      "kind": "typical",
+      "question": "Why was the bridge closed?",
+      "suits": "An explanation with its source under it.",
+      "avoid": "The explanation lists dates or amounts: use Table.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "text_typical",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "answer", "source"]},
+              {"id": "heading", "component": "Heading", "text": "Why the bridge was closed", "level": "h2"},
+              {"id": "answer", "component": "Text", "text": "Inspectors found rust in two of the main cables. The report recommends closing the bridge to lorries until they are replaced."},
+              {"id": "source", "component": "Text", "text": "Source: bridge-inspection.pdf, page 17", "variant": "caption"}
+            ],
+            "dataModel": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "text_nested",
+      "kind": "nested",
+      "question": "What does each grade of clay suit?",
+      "suits": "Quieter text under a figure or inside a Card.",
+      "avoid": "The quiet text is needed to understand the answer: use the normal style.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "text_nested",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["grades"]},
+              {"id": "grades", "component": "Grid", "children": ["fine", "coarse"], "columns": 2},
+              {"id": "fine", "component": "Card", "title": "Fine clay", "children": ["fine_text", "fine_note"]},
+              {"id": "fine_text", "component": "Text", "text": "For cups and thin bowls."},
+              {"id": "fine_note", "component": "Text", "text": "Dries in a day.", "variant": "muted"},
+              {"id": "coarse", "component": "Card", "title": "Coarse clay", "children": ["coarse_text", "coarse_note"]},
+              {"id": "coarse_text", "component": "Text", "text": "For large pots and tiles."},
+              {"id": "coarse_note", "component": "Text", "text": "Dries in three days.", "variant": "muted"}
+            ],
+            "dataModel": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "text_bound",
+      "kind": "bound",
+      "question": "How many places are left on the course?",
+      "suits": "A sentence with values from the data inside it.",
+      "avoid": "The value is the whole answer: use Metric.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "text_bound",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["answer", "updated"]},
+              {"id": "answer", "component": "Text", "text": {"@call": "formatString", "args": {"value": "${/course} has ${/left} places left out of ${/places}."}}},
+              {"id": "updated", "component": "Text", "text": {"@call": "formatString", "args": {"value": "Counted on ${formatDate(value:${/counted}, format:'d MMMM yyyy')}."}}, "variant": "caption"}
+            ],
+            "dataModel": {"course": "Beginner weaving", "left": 3, "places": 12, "counted": "2025-09-14"}
+          }
+        }
+      ]
+    }
+  ]
+}

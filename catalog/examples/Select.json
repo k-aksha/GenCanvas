@@ -1,0 +1,100 @@
+{
+  "format": 1,
+  "component": "Select",
+  "use": "Choose one of several known options.",
+  "avoid": "Yes or no: use CheckBox or Switch. Free text: use TextField. More than one choice at a time: it allows only one.",
+  "examples": [
+    {
+      "id": "select_minimal",
+      "kind": "minimal",
+      "question": "Show the menu for another day.",
+      "suits": "A list of five or more options.",
+      "avoid": "There are two to four options: use the radio style.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "select_minimal",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["day", "go"]},
+              {"id": "day", "component": "Select", "label": "Day", "value": {"@path": "/day"}, "options": [{"label": "Monday", "value": "Monday"}, {"label": "Tuesday", "value": "Tuesday"}, {"label": "Wednesday", "value": "Wednesday"}, {"label": "Thursday", "value": "Thursday"}, {"label": "Friday", "value": "Friday"}]},
+              {"id": "go", "component": "Button", "label": "Show menu", "action": {"event": {"name": "ask", "context": {"question": {"@call": "formatString", "args": {"value": "What is on the menu on ${/day}?"}}}}}}
+            ],
+            "dataModel": {"day": "Monday"}
+          }
+        }
+      ]
+    },
+    {
+      "id": "select_typical",
+      "kind": "typical",
+      "question": "How do I get to the observatory?",
+      "suits": "Two to four options that are worth seeing at once.",
+      "avoid": "There are more than four: use the dropdown style.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "select_typical",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "way", "go"]},
+              {"id": "heading", "component": "Heading", "text": "Getting to the observatory", "level": "h2"},
+              {"id": "way", "component": "Select", "label": "How will you travel?", "style": "radio", "value": {"@path": "/way"}, "options": [{"label": "By bus", "value": "bus"}, {"label": "By car", "value": "car"}, {"label": "On foot", "value": "foot"}], "@checks": [{"condition": {"@call": "required", "args": {"value": {"@path": "/way"}}}, "message": "Choose how you will travel."}]},
+              {"id": "go", "component": "Button", "label": "Show directions", "variant": "primary", "@checks": [{"condition": {"@call": "required", "args": {"value": {"@path": "/way"}}}, "message": "Choose how you will travel first."}], "action": {"event": {"name": "ask", "context": {"question": {"@call": "formatString", "args": {"value": "How do I reach the observatory by ${/way}?"}}}}}}
+            ],
+            "dataModel": {"way": ""}
+          }
+        }
+      ]
+    },
+    {
+      "id": "select_nested",
+      "kind": "nested",
+      "question": "Let me look at sales by region.",
+      "suits": "A quick filter beside the content it is about.",
+      "avoid": "The choice must be thought about: use the radio style in a form.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "select_nested",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "region", "go", "table"]},
+              {"id": "heading", "component": "Heading", "text": "Honey sold in 2025", "level": "h2"},
+              {"id": "region", "component": "Select", "label": "Region", "style": "chips", "value": {"@path": "/region"}, "options": [{"label": "Coast", "value": "Coast"}, {"label": "Hills", "value": "Hills"}, {"label": "Valley", "value": "Valley"}]},
+              {"id": "go", "component": "Button", "label": "Show this region", "action": {"event": {"name": "ask", "context": {"question": {"@call": "formatString", "args": {"value": "How much honey was sold in the ${/region} region in 2025, by month?"}}}}}},
+              {"id": "table", "component": "Table", "columns": ["Region", "Jars"], "rows": {"@path": "/rows"}, "status": {"@path": "/status"}}
+            ],
+            "dataModel": {"region": "Coast", "rows": [["Coast", "1,940"], ["Hills", "2,610"], ["Valley", "1,275"]], "status": "ready"}
+          }
+        }
+      ]
+    },
+    {
+      "id": "select_bound",
+      "kind": "bound",
+      "question": "Which instrument should I read about?",
+      "suits": "A choice that shows up elsewhere on the page at once.",
+      "avoid": "The options themselves come from the data: they cannot, so write them in the component.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "select_bound",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["instrument", "echo", "go"]},
+              {"id": "instrument", "component": "Select", "label": "Instrument", "value": {"@path": "/instrument"}, "options": [{"label": "Barometer", "value": "Barometer"}, {"label": "Sextant", "value": "Sextant"}, {"label": "Chronometer", "value": "Chronometer"}, {"label": "Theodolite", "value": "Theodolite"}, {"label": "Quadrant", "value": "Quadrant"}]},
+              {"id": "echo", "component": "Text", "text": {"@call": "formatString", "args": {"value": "You chose the ${/instrument}."}}, "variant": "muted"},
+              {"id": "go", "component": "Button", "label": "Read about it", "action": {"event": {"name": "ask", "context": {"question": {"@call": "formatString", "args": {"value": "What does the catalogue say about the ${/instrument}?"}}}}}}
+            ],
+            "dataModel": {"instrument": "Sextant"}
+          }
+        }
+      ]
+    }
+  ]
+}

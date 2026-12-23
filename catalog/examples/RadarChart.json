@@ -1,0 +1,110 @@
+{
+  "format": 1,
+  "component": "RadarChart",
+  "use": "Compare one to three things on four to eight scores of the same scale.",
+  "avoid": "Scores on different scales, or amounts: use Table or BarChart.",
+  "examples": [
+    {
+      "id": "radar_chart_minimal",
+      "kind": "minimal",
+      "question": "How does the new bike score?",
+      "suits": "One thing, several scores.",
+      "avoid": "There are three or fewer scores: use BarChart.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "radar_chart_minimal",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["chart"]},
+              {"id": "chart", "component": "RadarChart", "title": "Scores for the Kestrel bike", "labels": {"@path": "/labels"}, "series": {"@path": "/series"}, "max": 10}
+            ],
+            "dataModel": {"labels": ["Comfort", "Speed", "Weight", "Price", "Repair"], "series": [{"name": "Kestrel", "values": [7, 8, 6, 5, 9]}]}
+          }
+        }
+      ]
+    },
+    {
+      "id": "radar_chart_typical",
+      "kind": "typical",
+      "question": "Compare the two suppliers' ratings.",
+      "suits": "Two things on the same scores, with a sentence that says where they differ.",
+      "avoid": "There are more than three things: use Heatmap.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "radar_chart_typical",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["answer", "chart", "source"]},
+              {"id": "answer", "component": "Text", "text": "Acorn is stronger on quality and safety. Birch is cheaper."},
+              {"id": "chart", "component": "RadarChart", "title": "Supplier ratings, out of 5", "labels": {"@path": "/labels"}, "series": {"@path": "/series"}, "max": 5, "status": {"@path": "/status"}},
+              {"id": "source", "component": "Text", "text": "Source: supplier-review.pdf, page 6", "variant": "caption"}
+            ],
+            "dataModel": {
+              "labels": ["Quality", "Price", "Delivery", "Support", "Safety"],
+              "series": [{"name": "Acorn", "values": [4.5, 3, 4, 3.5, 4.5]}, {"name": "Birch", "values": [3.5, 4.5, 3, 4, 3.5]}],
+              "status": "ready"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "radar_chart_nested",
+      "kind": "nested",
+      "question": "How do the two wines taste?",
+      "suits": "The shape in one tab and the notes in another.",
+      "avoid": "The notes are the answer: use Text.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "radar_chart_nested",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["views"]},
+              {"id": "views", "component": "Tabs", "tabs": [{"title": "Scores", "child": "chart"}, {"title": "Notes", "child": "notes"}]},
+              {"id": "chart", "component": "RadarChart", "title": "Tasting scores, out of 10", "labels": {"@path": "/labels"}, "series": {"@path": "/series"}, "max": 10, "status": {"@path": "/status"}},
+              {"id": "notes", "component": "Text", "text": "The white is sharper. The red is fuller and lasts longer."}
+            ],
+            "dataModel": {
+              "labels": ["Acid", "Sweet", "Body", "Finish"],
+              "series": [{"name": "White", "values": [8, 3, 4, 6]}, {"name": "Red", "values": [5, 2, 8, 8]}],
+              "status": "ready"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "radar_chart_bound",
+      "kind": "bound",
+      "question": "How did pupils rate the school trip?",
+      "suits": "Scores from one part of the data.",
+      "avoid": "The scores have been collected over time: use LineChart.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "radar_chart_bound",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["chart"]},
+              {"id": "chart", "component": "RadarChart", "title": "Trip ratings, out of 5", "labels": {"@path": "/trip/topics"}, "series": {"@path": "/trip/ratings"}, "max": 5, "status": {"@path": "/trip/status"}}
+            ],
+            "dataModel": {
+              "trip": {
+                "topics": ["Fun", "Learning", "Food", "Travel", "Guides", "Value"],
+                "ratings": [{"name": "Year 5", "values": [4.8, 4.1, 3.2, 2.9, 4.6, 3.9]}, {"name": "Year 6", "values": [4.2, 4.4, 3.0, 3.1, 4.7, 3.7]}],
+                "status": "ready"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

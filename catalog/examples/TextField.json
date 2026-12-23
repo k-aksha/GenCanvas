@@ -1,0 +1,123 @@
+{
+  "format": 1,
+  "component": "TextField",
+  "use": "Typed input: a name, a number, an email address or a longer note.",
+  "avoid": "A few known choices: use Select. A date: use DatePicker. Never ask for a password.",
+  "examples": [
+    {
+      "id": "text_field_minimal",
+      "kind": "minimal",
+      "question": "Let me search the minutes for a word.",
+      "suits": "One short thing to type.",
+      "avoid": "The choices are known: use Select.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "text_field_minimal",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["word", "go"]},
+              {"id": "word", "component": "TextField", "label": "Word to find", "value": {"@path": "/word"}},
+              {"id": "go", "component": "Button", "label": "Find in minutes", "action": {"event": {"name": "ask", "context": {"question": {"@call": "formatString", "args": {"value": "How many times is ${/word} mentioned?"}}}}}}
+            ],
+            "dataModel": {"word": "quorum"}
+          }
+        }
+      ]
+    },
+    {
+      "id": "text_field_typical",
+      "kind": "typical",
+      "question": "I want to check a supplier.",
+      "suits": "A required field with an example and a message when it is empty.",
+      "avoid": "The field is optional: leave out the check.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "text_field_typical",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "name", "go"]},
+              {"id": "heading", "component": "Heading", "text": "Check a supplier", "level": "h2"},
+              {"id": "name", "component": "TextField", "label": "Supplier name", "value": {"@path": "/name"}, "placeholder": "Marlow Timber", "@checks": [{"condition": {"@call": "required", "args": {"value": {"@path": "/name"}}}, "message": "Enter a supplier name."}, {"condition": {"@call": "length", "args": {"value": {"@path": "/name"}, "max": 60}}, "message": "Use 60 characters or fewer."}]},
+              {"id": "go", "component": "Button", "label": "Check supplier", "variant": "primary", "@checks": [{"condition": {"@call": "required", "args": {"value": {"@path": "/name"}}}, "message": "Enter a supplier name first."}], "action": {"event": {"name": "ask", "context": {"question": {"@call": "formatString", "args": {"value": "What do we know about the supplier ${/name}?"}}}}}}
+            ],
+            "dataModel": {"name": ""}
+          }
+        }
+      ]
+    },
+    {
+      "id": "text_field_nested",
+      "kind": "nested",
+      "question": "Find events for a group of a given size.",
+      "suits": "Fields of different kinds together, one for a number.",
+      "avoid": "A rough number is enough: use Slider.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "text_field_nested",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["form"]},
+              {"id": "form", "component": "Card", "title": "Find an event", "children": ["fields", "go"]},
+              {"id": "fields", "component": "Row", "children": ["people", "place"]},
+              {"id": "people", "component": "TextField", "label": "People in the group", "type": "number", "value": {"@path": "/people"}, "placeholder": "12", "@checks": [{"condition": {"@call": "numeric", "args": {"value": {"@path": "/people"}, "min": 1, "max": 60}}, "message": "Enter a number from 1 to 60."}]},
+              {"id": "place", "component": "TextField", "label": "Town", "value": {"@path": "/place"}, "placeholder": "Westhaven"},
+              {"id": "go", "component": "Button", "label": "Find events", "variant": "primary", "@checks": [{"condition": {"@call": "numeric", "args": {"value": {"@path": "/people"}, "min": 1, "max": 60}}, "message": "Enter a number of people from 1 to 60 first."}], "action": {"event": {"name": "ask", "context": {"question": {"@call": "formatString", "args": {"value": "Which events in ${/place} suit a group of ${/people}?"}}}}}}
+            ],
+            "dataModel": {"people": "8", "place": "Westhaven"}
+          }
+        }
+      ]
+    },
+    {
+      "id": "text_field_bound",
+      "kind": "bound",
+      "question": "Help me ask whether an address is on the mailing list.",
+      "suits": "Text that shows up elsewhere on the page as it is typed.",
+      "avoid": "Nothing else uses the value: leave out the echo.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "text_field_bound",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["email", "echo", "go"]},
+              {"id": "email", "component": "TextField", "label": "Email address", "type": "email", "value": {"@path": "/email"}, "placeholder": "name@example.org", "@checks": [{"condition": {"@call": "email", "args": {"value": {"@path": "/email"}}}, "message": "Enter an address like name@example.org."}]},
+              {"id": "echo", "component": "Text", "text": {"@call": "formatString", "args": {"value": "Looking for: ${/email}"}}, "variant": "muted"},
+              {"id": "go", "component": "Button", "label": "Look for address", "@checks": [{"condition": {"@call": "email", "args": {"value": {"@path": "/email"}}}, "message": "Enter a full email address first."}], "action": {"event": {"name": "ask", "context": {"question": {"@call": "formatString", "args": {"value": "Is ${/email} on the mailing list?"}}}}}}
+            ],
+            "dataModel": {"email": "orla@example.org"}
+          }
+        }
+      ]
+    },
+    {
+      "id": "text_field_bound_2",
+      "kind": "bound",
+      "question": "Let me describe a fault and see if it happened before.",
+      "suits": "A longer note in the reader's own words.",
+      "avoid": "One word is enough: use the normal kind.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "text_field_bound_2",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["fault", "go"]},
+              {"id": "fault", "component": "TextField", "label": "Describe the fault", "type": "multiline", "value": {"@path": "/fault"}, "placeholder": "The pump stops after ten minutes"},
+              {"id": "go", "component": "Button", "label": "Look for past cases", "@checks": [{"condition": {"@call": "required", "args": {"value": {"@path": "/fault"}}}, "message": "Describe the fault first."}], "action": {"event": {"name": "ask", "context": {"question": {"@call": "formatString", "args": {"value": "Has this fault happened before: ${/fault}"}}}}}}
+            ],
+            "dataModel": {"fault": ""}
+          }
+        }
+      ]
+    }
+  ]
+}

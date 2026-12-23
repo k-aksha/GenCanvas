@@ -1,0 +1,117 @@
+{
+  "format": 1,
+  "component": "Heatmap",
+  "use": "Highs and lows across two sets of categories, such as day and hour.",
+  "avoid": "One set of categories: use BarChart. Exact figures matter most: use Table.",
+  "examples": [
+    {
+      "id": "heatmap_minimal",
+      "kind": "minimal",
+      "question": "When is the swimming pool busiest?",
+      "suits": "One number for each pair of categories.",
+      "avoid": "The grid is smaller than three by three: use Table.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "heatmap_minimal",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["chart"]},
+              {"id": "chart", "component": "Heatmap", "title": "Swimmers by day and time", "xLabels": {"@path": "/xLabels"}, "yLabels": {"@path": "/yLabels"}, "values": {"@path": "/values"}}
+            ],
+            "dataModel": {
+              "xLabels": ["9am", "12pm", "3pm", "6pm"],
+              "yLabels": ["Mon", "Tue", "Wed"],
+              "values": [[22, 35, 18, 61], [19, 30, 21, 58], [25, 38, 24, 66]]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "heatmap_typical",
+      "kind": "typical",
+      "question": "When do most calls come in?",
+      "suits": "A busy grid with a sentence that names the peak.",
+      "avoid": "The reader needs the total: use Metric.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "heatmap_typical",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["answer", "chart", "source"]},
+              {"id": "answer", "component": "Text", "text": "Calls peak at 11 in the morning, most of all on Wednesdays."},
+              {"id": "chart", "component": "Heatmap", "title": "Calls by day and hour", "xLabels": {"@path": "/xLabels"}, "yLabels": {"@path": "/yLabels"}, "values": {"@path": "/values"}, "status": {"@path": "/status"}},
+              {"id": "source", "component": "Text", "text": "Source: phone-log.csv", "variant": "caption"}
+            ],
+            "dataModel": {
+              "xLabels": ["9am", "11am", "1pm", "3pm"],
+              "yLabels": ["Mon", "Tue", "Wed", "Thu"],
+              "values": [[42, 58, 31, 25], [35, 49, 28, 22], [38, 61, 33, 27], [29, 44, 26, 18]],
+              "status": "ready"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "heatmap_nested",
+      "kind": "nested",
+      "question": "Show how full each cinema screen is.",
+      "suits": "The chart above the action it leads to.",
+      "avoid": "There is nothing to follow up: leave out the button.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "heatmap_nested",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "chart", "why"]},
+              {"id": "heading", "component": "Heading", "text": "Cinema seats", "level": "h2"},
+              {"id": "chart", "component": "Heatmap", "title": "Seats filled, by screen and day", "xLabels": {"@path": "/xLabels"}, "yLabels": {"@path": "/yLabels"}, "values": {"@path": "/values"}, "unit": "%", "status": {"@path": "/status"}},
+              {"id": "why", "component": "Button", "label": "Ask about Tuesdays", "action": {"event": {"name": "ask", "context": {"question": "Why are cinema seats empty on Tuesdays?"}}}}
+            ],
+            "dataModel": {
+              "xLabels": ["Tue", "Thu", "Sat"],
+              "yLabels": ["Screen 1", "Screen 2", "Screen 3"],
+              "values": [[24, 51, 96], [18, 47, 88], [12, 30, 71]],
+              "status": "ready"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "heatmap_bound",
+      "kind": "bound",
+      "question": "Which months were warmer or colder than normal?",
+      "suits": "Values above and below zero, from one part of the data.",
+      "avoid": "All values are on one side of zero and few: use BarChart.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "heatmap_bound",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["chart"]},
+              {"id": "chart", "component": "Heatmap", "title": "Difference from normal temperature", "xLabels": {"@path": "/climate/months"}, "yLabels": {"@path": "/climate/years"}, "values": {"@path": "/climate/difference"}, "unit": "°C", "status": {"@path": "/climate/status"}}
+            ],
+            "dataModel": {
+              "climate": {
+                "months": ["Mar", "Apr", "May"],
+                "years": ["2023", "2024", "2025"],
+                "difference": [[-0.6, 0.2, 0.4], [0.8, 1.1, -0.3], [1.4, 0.9, 1.7]],
+                "status": "ready"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

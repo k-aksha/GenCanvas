@@ -1,0 +1,104 @@
+{
+  "format": 1,
+  "component": "FunnelChart",
+  "use": "How many are left after each stage of a process.",
+  "avoid": "Stages without numbers: use Steps. Categories that are not stages: use BarChart.",
+  "examples": [
+    {
+      "id": "funnel_chart_minimal",
+      "kind": "minimal",
+      "question": "How many enquiries become orders?",
+      "suits": "Three to six stages where the number falls.",
+      "avoid": "The number can rise again: use BarChart.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "funnel_chart_minimal",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["chart"]},
+              {"id": "chart", "component": "FunnelChart", "title": "From enquiry to order", "labels": {"@path": "/labels"}, "values": {"@path": "/values"}}
+            ],
+            "dataModel": {"labels": ["Enquiries", "Quotes", "Orders"], "values": [480, 210, 95]}
+          }
+        }
+      ]
+    },
+    {
+      "id": "funnel_chart_typical",
+      "kind": "typical",
+      "question": "Where do we lose job applicants?",
+      "suits": "Stages with a sentence that names the biggest drop.",
+      "avoid": "The time between stages is the question: use Table.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "funnel_chart_typical",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["answer", "chart", "source"]},
+              {"id": "answer", "component": "Text", "text": "Most applicants are lost at the first interview."},
+              {"id": "chart", "component": "FunnelChart", "title": "Applicants for the ranger post", "labels": {"@path": "/labels"}, "values": {"@path": "/values"}, "status": {"@path": "/status"}},
+              {"id": "source", "component": "Text", "text": "Source: hiring-2025.xlsx", "variant": "caption"}
+            ],
+            "dataModel": {"labels": ["Applied", "Shortlisted", "First interview", "Second interview", "Hired"], "values": [164, 120, 38, 14, 3], "status": "ready"}
+          }
+        }
+      ]
+    },
+    {
+      "id": "funnel_chart_nested",
+      "kind": "nested",
+      "question": "How many seedlings survive to planting?",
+      "suits": "The chart with the overall rate beside it.",
+      "avoid": "The rate is all that matters: use Metric.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "funnel_chart_nested",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["nursery"]},
+              {"id": "nursery", "component": "Card", "title": "Oak nursery", "children": ["rate", "chart"]},
+              {"id": "rate", "component": "Metric", "label": "Survived to planting", "value": {"@path": "/rate"}},
+              {"id": "chart", "component": "FunnelChart", "title": "Seedlings at each stage", "labels": {"@path": "/labels"}, "values": {"@path": "/values"}, "status": {"@path": "/status"}}
+            ],
+            "dataModel": {"rate": "52%", "labels": ["Sown", "Sprouted", "Potted", "Planted out"], "values": [2500, 2050, 1600, 1300], "status": "ready"}
+          }
+        }
+      ]
+    },
+    {
+      "id": "funnel_chart_bound",
+      "kind": "bound",
+      "question": "How far do visitors get in the museum?",
+      "suits": "Stages that arrive after the page.",
+      "avoid": "The stages are already known: write them in the first message.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "funnel_chart_bound",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["chart"]},
+              {"id": "chart", "component": "FunnelChart", "title": "Visitors reaching each floor", "labels": {"@path": "/floors/names"}, "values": {"@path": "/floors/visitors"}, "status": {"@path": "/floors/status"}}
+            ],
+            "dataModel": {"floors": {"names": [], "visitors": [], "status": "loading"}}
+          }
+        },
+        {
+          "version": "1.0",
+          "updateDataModel": {
+            "surfaceId": "funnel_chart_bound",
+            "path": "/floors",
+            "value": {"names": ["Entrance", "First floor", "Second floor", "Roof"], "visitors": [5200, 4100, 2300, 900], "status": "ready"}
+          }
+        }
+      ]
+    }
+  ]
+}

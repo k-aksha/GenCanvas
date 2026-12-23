@@ -1,0 +1,35 @@
+# Publishes the folder site/ as the project's web page, on GitHub Pages.
+# Needs Settings > Pages > Source set to "GitHub Actions" once.
+name: Website
+on:
+  push:
+    branches: [main]
+    paths: [site/**, .github/workflows/site.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: pages
+        uses: actions/configure-pages@v6
+      - name: Give the share picture its full address
+        env:
+          BASE: ${{ steps.pages.outputs.base_url }}
+        run: |
+          sed -i "s|content=\"media/share.png\"|content=\"${BASE%/}/media/share.png\"|" site/index.html
+          grep -q "${BASE%/}/media/share.png" site/index.html
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: publish
+        uses: actions/deploy-pages@v5

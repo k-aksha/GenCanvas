@@ -1,0 +1,191 @@
+#!/bin/sh
+# Sets up GenCanvas the first time, and starts it every time. Asks before it downloads anything.
+set -eu
+cd "$(dirname "$0")"
+
+MODEL=${GENCANVAS_MODEL:-gemma4-e2b-base}
+SEARCH=${GENCANVAS_EMBED_MODEL:-embeddinggemma}
+OLLAMA=${GENCANVAS_OLLAMA_URL:-http://127.0.0.1:11434}
+URL=http://localhost:${GENCANVAS_PORT:-8790}
+# Google's own file, at the version GenCanvas was tested with
+GGUF_URL=https://huggingface.co/google/gemma-4-E2B-it-qat-q4_0-gguf/resolve/675cff42a74c774d6cb76f76d8eacb49b48c9b93/gemma-4-E2B_q4_0-it.gguf
+GGUF_SHA=fa401b55b07ee70a54c6dae3903c783a6e65064312529ea57175cb5f8dec6634
+DOWNLOADS=data/setup
+export OLLAMA_HOST="$OLLAMA"
+
+usage() {
+  echo "Usage: ./gencanvas [--check | --yes]"
+  echo "  --check   say what is missing and change nothing"
+  echo "  --yes     download what is missing without asking"
+}
+stop() { echo "$*" >&2; exit 1; }
+have() { command -v "$1" > /dev/null 2>&1; }
+answers() { curl -s -f -o /dev/null --max-time 3 "$1"; }
+show() { if have open; then open "$URL"; elif have xdg-open; then xdg-open "$URL"; fi > /dev/null 2>&1 || true; }
+
+CHECK= YES=
+for option; do
+  case $option in
+    --check) CHECK=1 ;;
+    --yes) YES=1 ;;
+    -h|--help) usage; exit 0 ;;
+    *) usage >&2; exit 2 ;;
+  esac
+done
+
+# --- already running?
+if [ -z "$CHECK" ]; then
+  if answers "$URL/api/documents"; then
+    echo "GenCanvas is already running at $URL"
+    show
+    exit 0
+  elif curl -s -o /dev/null --max-time 3 "$URL/"; then
+    stop "Another program is using $URL. Start GenCanvas on another port: GENCANVAS_PORT=8795 ./gencanvas"
+  fi
+fi
+
+# --- the page: built already, and newer than what it is made from?
+BUILD= PACKAGES=
+if [ ! -f app/dist/index.html ] || [ -n "$(find app/src app/public app/index.html app/*.json app/*.ts docs catalog -newer app/dist/index.html 2> /dev/null | head -n 1)" ]; then
+  BUILD=1
+  if [ ! -f app/node_modules/.package-lock.json ] || [ -n "$(find app/package-lock.json -newer app/node_modules/.package-lock.json)" ]; then PACKAGES=1; fi
+fi
+
+# --- the programs it needs
+MISSING= BREW=
+FOUND=
+found() { FOUND="${FOUND:+$FOUND, }$1"; }
+have_all() { printf '%s\n' "$FOUND" | sed 's/\(.*\), /\1 and /'; }
+need() { MISSING="$MISSING
+  $1"; BREW="$BREW $2"; }
+if have ollama; then found Ollama; else need "Ollama, which runs the models: https://ollama.com/download" ollama; fi
+if have uv; then found uv; else need "uv, which runs the server: https://docs.astral.sh/uv/" uv; fi
+if [ -n "$BUILD" ]; then
+  version=$(node -p process.versions.node 2> /dev/null || echo 0.0)
+  major=${version%%.*} rest=${version#*.}
+  if [ "$major" -lt 20 ] || { [ "$major" -eq 20 ] && [ "${rest%%.*}" -lt 19 ]; } || ! have npm; then
+    need "Node 20.19 or later, which builds the page: https://nodejs.org" node
+  else
+    found Node
+  fi
+fi
+if [ -n "$MISSING" ]; then
+  have ollama || echo "Ollama is not installed. If you have its app already, open it once so it can be found."
+  [ -z "$FOUND" ] || echo "You already have $(have_all)."
+  echo "Install these first, then run ./gencanvas again:$MISSING"
+  if have brew; then printf '\nWith Homebrew:\n  brew install%s\n' "$BREW"; fi
+  exit 1
+fi
+
+# --- Ollama, which must run before it can say which models it has
+SERVING=
+trap '[ -z "$SERVING" ] || kill "$SERVING" 2> /dev/null || true' EXIT
+if ! answers "$OLLAMA/api/version"; then
+  [ -z "$CHECK" ] || stop "Ollama is installed but not running, so the models could not be checked. ./gencanvas starts it."
+  [ -z "${GENCANVAS_OLLAMA_URL:-}" ] || stop "Ollama does not answer at $OLLAMA. Start it there, or unset GENCANVAS_OLLAMA_URL."
+  echo "Starting Ollama"
+  if [ -d /Applications/Ollama.app ]; then
+    open -a Ollama
+  else
+    mkdir -p data
+    ollama serve > data/ollama.log 2>&1 &
+    SERVING=$!
+  fi
+  tries=0
+  until answers "$OLLAMA/api/version"; do
+    tries=$((tries + 1))
+    [ "$tries" -lt 30 ] || stop "Ollama did not start. Open it yourself, then run ./gencanvas again."
+    sleep 1
+  done
+fi
+
+# --- what has to be downloaded
+INSTALLED=$(ollama list | awk 'NR > 1 { print $1 }')
+installed() { printf '%s\n' "$INSTALLED" | grep -qxF -e "$1" -e "$1:latest"; }
+GET= GET_SEARCH= GET_MODEL= ROOM=0  # room in MB
+if ! installed "$SEARCH"; then
+  GET_SEARCH=1 ROOM=$((ROOM + 700))
+  [ "$SEARCH" = embeddinggemma ] && size=" (0.6 GB)" || size=
+  GET="$GET
+  $SEARCH, the search model$size, from Ollama"
+fi
+if ! installed "$MODEL"; then
+  [ "$MODEL" = gemma4-e2b-base ] || stop "Ollama has no model named $MODEL. Add it there, or unset GENCANVAS_MODEL to use the standard one."
+  GET_MODEL=1 ROOM=$((ROOM + 6800))  # there are two copies for a moment
+  GET="$GET
+  $MODEL, the answering model (3.3 GB), Google's Gemma 4 E2B from Hugging Face"
+fi
+if [ -n "$PACKAGES" ]; then
+  ROOM=$((ROOM + 200))
+  GET="$GET
+  the page's building blocks (about 0.2 GB on disk), from npm"
+fi
+if [ ! -d server/.venv ]; then
+  ROOM=$((ROOM + 300))
+  GET="$GET
+  the server's building blocks (about 0.2 GB on disk), from PyPI"
+fi
+
+if [ -n "$CHECK" ] || [ -n "$GET" ]; then echo "You already have $(have_all). There is no program to install."; fi
+if [ -n "$CHECK" ]; then
+  if [ -n "$GET" ]; then echo "Still to download:$GET"; else echo "Everything is here. Start it with ./gencanvas"; fi
+  exit 0
+fi
+
+if [ -n "$GET" ]; then
+  echo "GenCanvas needs to download:$GET"
+  free=$(df -Pk . | awk 'NR == 2 { print int($4 / 1024) }')
+  if [ "$free" -lt "$ROOM" ]; then
+    stop "This needs about $((ROOM / 1000 + 1)) GB of free space while installing, and there is $((free / 1000)) GB. Free some space and run ./gencanvas again."
+  fi
+  if [ -z "$YES" ]; then
+    printf 'Your documents stay on this computer. Download now? [y/N] '
+    read -r reply || reply=
+    case $reply in [yY]|[yY][eE][sS]) ;; *) echo; stop "Nothing was downloaded." ;; esac
+  fi
+fi
+
+if [ -n "$GET_SEARCH" ]; then
+  echo "Getting the search model"
+  ollama pull "$SEARCH" || stop "The download stopped. Run ./gencanvas again to go on from there."
+fi
+if [ -n "$GET_MODEL" ]; then
+  echo "Getting the answering model"
+  mkdir -p "$DOWNLOADS"
+  part=$DOWNLOADS/model.gguf.part
+  right() { [ "$( (shasum -a 256 "$part" 2> /dev/null || sha256sum "$part") | cut -d ' ' -f 1)" = "$GGUF_SHA" ]; }
+  # A whole file from last time needs no download, and curl would call it an error.
+  if [ ! -f "$part" ] || [ "$(wc -c < "$part")" -lt 3349516256 ]; then
+    curl -fL --progress-bar -C - -o "$part" "$GGUF_URL" || stop "The download stopped. Run ./gencanvas again to go on from there."
+  fi
+  echo "Checking the file"
+  if ! right; then
+    rm -f "$part"
+    stop "The file is not the one Google published, so it was deleted. Run ./gencanvas again to download it afresh."
+  fi
+  printf 'FROM ./model.gguf.part\nTEMPLATE {{ .Prompt }}\nRENDERER gemma4\nPARSER gemma4\n' > "$DOWNLOADS/Modelfile"
+  ollama create "$MODEL" -f "$DOWNLOADS/Modelfile" || stop "Ollama could not add the model. Update Ollama, then run ./gencanvas again. The file is kept, so it is not downloaded twice."
+  rm -rf "$DOWNLOADS"  # Ollama keeps its own copy
+fi
+if [ -n "$BUILD" ]; then
+  if [ -n "$PACKAGES" ]; then (cd app && npm ci --no-fund --no-audit) || stop "The page's building blocks could not be installed. The reason is above."; fi
+  echo "Building the page"
+  (cd app && npm run build --silent) || stop "The page could not be built. The reason is above."
+fi
+
+# --- start
+echo "Starting GenCanvas at $URL. Press Control and C to stop it."
+(
+  tries=0
+  until answers "$URL/api/documents"; do
+    tries=$((tries + 1))
+    [ "$tries" -lt 300 ] || exit 0
+    sleep 1
+  done
+  show
+) &
+OPENING=$!
+trap 'kill "$OPENING" 2> /dev/null || true; [ -z "$SERVING" ] || kill "$SERVING" 2> /dev/null || true' EXIT
+trap 'exit 0' INT TERM
+cd server
+uv run --frozen --no-dev python -m gencanvas.api

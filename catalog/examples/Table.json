@@ -1,0 +1,135 @@
+{
+  "format": 1,
+  "component": "Table",
+  "use": "Records with the same fields, to read or compare.",
+  "avoid": "One or two facts: use Text or Metric. A pattern across many numbers: use a chart.",
+  "examples": [
+    {
+      "id": "table_minimal",
+      "kind": "minimal",
+      "question": "Which boats are in the harbour?",
+      "suits": "A few records with two or more fields.",
+      "avoid": "There is one field: use ListItem.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "table_minimal",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["boats"]},
+              {"id": "boats", "component": "Table", "columns": ["Boat", "Berth"], "rows": {"@path": "/rows"}}
+            ],
+            "dataModel": {"rows": [["Petrel", "4"], ["Aurora", "7"], ["Old Meg", "12"]]}
+          }
+        }
+      ]
+    },
+    {
+      "id": "table_typical",
+      "kind": "typical",
+      "question": "List the unpaid invoices.",
+      "suits": "Records picked by a condition, with amounts.",
+      "avoid": "The question is which is largest: use BarChart.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "table_typical",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "answer", "table", "source"]},
+              {"id": "heading", "component": "Heading", "text": "Unpaid invoices", "level": "h2"},
+              {"id": "answer", "component": "Text", "text": "Three invoices are unpaid. The oldest is from January."},
+              {"id": "table", "component": "Table", "columns": ["Invoice", "Customer", "Date", "Amount"], "rows": {"@path": "/rows"}, "status": {"@path": "/status"}},
+              {"id": "source", "component": "Text", "text": "Source: invoices.xlsx", "variant": "caption"}
+            ],
+            "dataModel": {
+              "rows": [
+                ["INV-2041", "Tidewater Café", "14 January", "$310"],
+                ["INV-2077", "Bramble & Co", "2 March", "$1,125"],
+                ["INV-2080", "Hollis Dance", "9 March", "$640"]
+              ],
+              "status": "ready"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "table_nested",
+      "kind": "nested",
+      "question": "Compare soil results for the two fields.",
+      "suits": "A table with a figure above it, in a Card.",
+      "avoid": "Both sides are text: use a Grid of Cards.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "table_nested",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["soil"]},
+              {"id": "soil", "component": "Card", "title": "Soil results", "description": "Sampled in April", "children": ["best", "table"]},
+              {"id": "best", "component": "Metric", "label": "Highest nitrogen", "value": {"@path": "/best"}},
+              {"id": "table", "component": "Table", "columns": ["Field", "Acidity (pH)", "Nitrogen"], "rows": {"@path": "/rows"}, "status": {"@path": "/status"}}
+            ],
+            "dataModel": {"best": "38 mg/kg", "rows": [["Upper field", "6.4", "38 mg/kg"], ["Lower field", "5.8", "24 mg/kg"]], "status": "ready"}
+          }
+        }
+      ]
+    },
+    {
+      "id": "table_bound",
+      "kind": "bound",
+      "question": "Which volunteers are free on Sunday?",
+      "suits": "Records that arrive after the page: the first message shows them loading, the second fills them in.",
+      "avoid": "The records are already known: write them in the first message.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "table_bound",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "table"]},
+              {"id": "heading", "component": "Heading", "text": "Free on Sunday", "level": "h2"},
+              {"id": "table", "component": "Table", "columns": ["Name", "From", "To"], "rows": {"@path": "/free/rows"}, "status": {"@path": "/free/status"}}
+            ],
+            "dataModel": {"free": {"rows": [], "status": "loading"}}
+          }
+        },
+        {
+          "version": "1.0",
+          "updateDataModel": {
+            "surfaceId": "table_bound",
+            "path": "/free",
+            "value": {"rows": [["Hanna Price", "9:00", "13:00"], ["Yusuf Demir", "12:00", "18:00"]], "status": "ready"}
+          }
+        }
+      ]
+    },
+    {
+      "id": "table_bound_2",
+      "kind": "bound",
+      "question": "Which lifts failed inspection this year?",
+      "suits": "A search that found no records.",
+      "avoid": "Records were found: show them.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "table_bound_2",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "table"]},
+              {"id": "heading", "component": "Heading", "text": "Failed lift inspections", "level": "h2"},
+              {"id": "table", "component": "Table", "columns": ["Lift", "Date"], "rows": {"@path": "/rows"}, "status": {"@path": "/status"}}
+            ],
+            "dataModel": {"rows": [], "status": "empty"}
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "format": 1,
+  "component": "Slider",
+  "use": "A rough number in a known range.",
+  "avoid": "An exact number: use TextField with type number. A figure that is only shown: use Progress or Gauge.",
+  "examples": [
+    {
+      "id": "slider_minimal",
+      "kind": "minimal",
+      "question": "Find walks up to a certain length.",
+      "suits": "One number where close is good enough.",
+      "avoid": "The exact figure matters: use TextField.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "slider_minimal",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["km", "go"]},
+              {"id": "km", "component": "Slider", "label": "Longest walk in km", "value": {"@path": "/km"}, "min": 1, "max": 30},
+              {"id": "go", "component": "Button", "label": "Find walks", "action": {"event": {"name": "ask", "context": {"question": {"@call": "formatString", "args": {"value": "Which walks are ${/km} km or shorter?"}}}}}}
+            ],
+            "dataModel": {"km": 8}
+          }
+        }
+      ]
+    },
+    {
+      "id": "slider_typical",
+      "kind": "typical",
+      "question": "Which venues fit our budget?",
+      "suits": "A limit chosen by feel, repeated in words as it moves.",
+      "avoid": "The range is not known: use TextField.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "slider_typical",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "budget", "echo", "go"]},
+              {"id": "heading", "component": "Heading", "text": "Venues within a budget", "level": "h2"},
+              {"id": "budget", "component": "Slider", "label": "Budget per person in pounds", "value": {"@path": "/budget"}, "min": 10, "max": 120},
+              {"id": "echo", "component": "Text", "text": {"@call": "formatString", "args": {"value": "Up to £${/budget} for each person."}}, "variant": "muted"},
+              {"id": "go", "component": "Button", "label": "Show venues", "variant": "primary", "action": {"event": {"name": "ask", "context": {"question": {"@call": "formatString", "args": {"value": "Which venues cost £${/budget} or less per person?"}}}}}}
+            ],
+            "dataModel": {"budget": 45}
+          }
+        }
+      ]
+    },
+    {
+      "id": "slider_nested",
+      "kind": "nested",
+      "question": "Find rooms by size and by distance.",
+      "suits": "Two ranges that narrow a search, in a Card.",
+      "avoid": "There are more than three ranges: ask in the chat.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "slider_nested",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["search"]},
+              {"id": "search", "component": "Card", "title": "Find a room", "children": ["seats", "minutes", "go"]},
+              {"id": "seats", "component": "Slider", "label": "Seats", "value": {"@path": "/seats"}, "min": 2, "max": 80},
+              {"id": "minutes", "component": "Slider", "label": "Minutes from the station", "value": {"@path": "/minutes"}, "min": 0, "max": 45, "@checks": [{"condition": {"@call": "numeric", "args": {"value": {"@path": "/minutes"}, "min": 5}}, "message": "Choose at least 5 minutes."}]},
+              {"id": "go", "component": "Button", "label": "Find rooms", "variant": "primary", "@checks": [{"condition": {"@call": "numeric", "args": {"value": {"@path": "/minutes"}, "min": 5}}, "message": "Choose at least 5 minutes from the station first."}], "action": {"event": {"name": "ask", "context": {"question": {"@call": "formatString", "args": {"value": "Which rooms seat ${/seats} and are within ${/minutes} minutes of the station?"}}}}}}
+            ],
+            "dataModel": {"seats": 20, "minutes": 10}
+          }
+        }
+      ]
+    },
+    {
+      "id": "slider_bound",
+      "kind": "bound",
+      "question": "How full would the tank be?",
+      "suits": "A number that drives another part of the page.",
+      "avoid": "The other part needs a calculation: the page cannot do sums.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "slider_bound",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["level", "bar"]},
+              {"id": "level", "component": "Slider", "label": "Tank level", "value": {"@path": "/level"}, "min": 0, "max": 100},
+              {"id": "bar", "component": "Progress", "label": "Tank", "value": {"@path": "/level"}}
+            ],
+            "dataModel": {"level": 35}
+          }
+        }
+      ]
+    }
+  ]
+}

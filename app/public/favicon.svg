@@ -1,0 +1,11 @@
+<!-- The orb from src/orb.tsx, standing still. The gaps are cut out, so it sits on any colour of tab. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <style>svg { fill: #0b6e5a } @media (prefers-color-scheme: dark) { svg { fill: #5fd0b4 } }</style>
+  <mask id="m0"><path fill="#fff" d="M0 0h16v16H0z"/><ellipse cx="7.49" cy="9.50" rx="6.68" ry="2.60" transform="rotate(18.7 7.49 9.50)" fill="#000" stroke="#000" stroke-width="1.1"/></mask>
+  <mask id="m1"><path fill="#fff" d="M0 0h16v16H0z"/><ellipse cx="8.51" cy="6.50" rx="6.68" ry="2.60" transform="rotate(18.7 8.51 6.50)" fill="#000" stroke="#000" stroke-width="1.1"/></mask>
+  <mask id="m2"><path fill="#fff" d="M0 0h16v16H0z"/><ellipse cx="9.47" cy="3.67" rx="4.79" ry="1.87" transform="rotate(18.7 9.47 3.67)" fill="#000" stroke="#000" stroke-width="1.1"/></mask>
+  <g mask="url(#m0)"><ellipse cx="6.53" cy="12.33" rx="4.79" ry="1.87" transform="rotate(18.7 6.53 12.33)" opacity="0.53"/></g>
+  <g mask="url(#m1)"><ellipse cx="7.49" cy="9.50" rx="6.68" ry="2.60" transform="rotate(18.7 7.49 9.50)" opacity="0.66"/></g>
+  <g mask="url(#m2)"><ellipse cx="8.51" cy="6.50" rx="6.68" ry="2.60" transform="rotate(18.7 8.51 6.50)" opacity="0.79"/></g>
+  <ellipse cx="9.47" cy="3.67" rx="4.79" ry="1.87" transform="rotate(18.7 9.47 3.67)"/>
+</svg>

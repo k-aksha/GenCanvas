@@ -1,0 +1,117 @@
+{
+  "format": 1,
+  "component": "LineChart",
+  "use": "Change over time, with four or more points.",
+  "avoid": "Categories without an order: use BarChart. Three or fewer points: use Metric.",
+  "examples": [
+    {
+      "id": "line_chart_minimal",
+      "kind": "minimal",
+      "question": "How did library visits change this year?",
+      "suits": "One measure over months.",
+      "avoid": "There are fewer than four points: use Metric.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "line_chart_minimal",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["chart"]},
+              {"id": "chart", "component": "LineChart", "title": "Library visits, January to June 2025", "labels": {"@path": "/labels"}, "series": {"@path": "/series"}}
+            ],
+            "dataModel": {"labels": ["Jan", "Feb", "Mar", "Apr", "May", "Jun"], "series": [{"name": "Visits", "values": [320, 410, 380, 520, 610, 680]}]}
+          }
+        }
+      ]
+    },
+    {
+      "id": "line_chart_typical",
+      "kind": "typical",
+      "question": "How have egg prices moved in the two markets?",
+      "suits": "Two to four measures over the same period, with a sentence that says what to see.",
+      "avoid": "The measures have different units: use ComboChart.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "line_chart_typical",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["answer", "chart", "source"]},
+              {"id": "answer", "component": "Text", "text": "Prices rose in both markets, faster at the quay."},
+              {"id": "chart", "component": "LineChart", "title": "Price of a dozen eggs, 2025", "labels": {"@path": "/labels"}, "series": {"@path": "/series"}, "unit": "$", "status": {"@path": "/status"}},
+              {"id": "source", "component": "Text", "text": "Source: market-prices.csv", "variant": "caption"}
+            ],
+            "dataModel": {
+              "labels": ["Q1", "Q2", "Q3", "Q4"],
+              "series": [{"name": "Quay market", "values": [2.8, 3.1, 3.6, 4.2]}, {"name": "Hill market", "values": [2.6, 2.7, 2.9, 3.2]}],
+              "status": "ready"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "line_chart_nested",
+      "kind": "nested",
+      "question": "Where did the solar power go each month?",
+      "suits": "Parts of a total over time, inside a Card.",
+      "avoid": "The parts are for one moment: use PieChart.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "line_chart_nested",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["power"]},
+              {"id": "power", "component": "Card", "title": "Solar roof", "children": ["used", "chart"]},
+              {"id": "used", "component": "Metric", "label": "Made since January", "value": {"@path": "/total"}},
+              {"id": "chart", "component": "LineChart", "title": "Power used and sold, by month", "labels": {"@path": "/labels"}, "series": {"@path": "/series"}, "variant": "stackedArea", "unit": "kWh", "xLabel": "Month", "yLabel": "Power", "status": {"@path": "/status"}}
+            ],
+            "dataModel": {
+              "total": "5,130 kWh",
+              "labels": ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+              "series": [{"name": "Used here", "values": [310, 360, 480, 560, 610, 640]}, {"name": "Sold", "values": [40, 90, 260, 450, 620, 710]}],
+              "status": "ready"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "line_chart_bound",
+      "kind": "bound",
+      "question": "How high was the river last week?",
+      "suits": "Figures that arrive after the page, drawn as an area for volume.",
+      "avoid": "The figures are already known: write them in the first message.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "line_chart_bound",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["chart"]},
+              {"id": "chart", "component": "LineChart", "title": "River height last week", "labels": {"@path": "/river/labels"}, "series": {"@path": "/river/series"}, "variant": "area", "unit": "cm", "status": {"@path": "/river/status"}}
+            ],
+            "dataModel": {"river": {"labels": [], "series": [], "status": "loading"}}
+          }
+        },
+        {
+          "version": "1.0",
+          "updateDataModel": {
+            "surfaceId": "line_chart_bound",
+            "path": "/river",
+            "value": {
+              "labels": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+              "series": [{"name": "Height", "values": [112, 118, 141, 167, 159, 138, 124]}],
+              "status": "ready"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

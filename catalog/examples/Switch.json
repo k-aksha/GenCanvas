@@ -1,0 +1,100 @@
+{
+  "format": 1,
+  "component": "Switch",
+  "use": "A setting that takes effect at once.",
+  "avoid": "Agreeing to something before a button is pressed: use CheckBox.",
+  "examples": [
+    {
+      "id": "switch_minimal",
+      "kind": "minimal",
+      "question": "Count weekends too.",
+      "suits": "One setting that is on or off.",
+      "avoid": "There are three or more states: use Select.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "switch_minimal",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["weekends", "go"]},
+              {"id": "weekends", "component": "Switch", "label": "Count weekends", "value": {"@path": "/weekends"}},
+              {"id": "go", "component": "Button", "label": "Count opening days", "action": {"event": {"name": "ask", "context": {"question": {"@call": "formatString", "args": {"value": "How many days was the museum open this year? Count weekends: ${/weekends}."}}}}}}
+            ],
+            "dataModel": {"weekends": true}
+          }
+        }
+      ]
+    },
+    {
+      "id": "switch_typical",
+      "kind": "typical",
+      "question": "I want answers from the newest report only.",
+      "suits": "A setting that needs a line of explanation.",
+      "avoid": "The name explains itself: leave out the description.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "switch_typical",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "newest", "go"]},
+              {"id": "heading", "component": "Heading", "text": "Water quality", "level": "h2"},
+              {"id": "newest", "component": "Switch", "label": "Newest report only", "description": "Leaves out reports from earlier years", "value": {"@path": "/newest"}},
+              {"id": "go", "component": "Button", "label": "Show water quality", "variant": "primary", "action": {"event": {"name": "ask", "context": {"question": {"@call": "formatString", "args": {"value": "What is the water quality at each beach? Newest report only: ${/newest}."}}}}}}
+            ],
+            "dataModel": {"newest": true}
+          }
+        }
+      ]
+    },
+    {
+      "id": "switch_nested",
+      "kind": "nested",
+      "question": "Choose what the ferry summary covers.",
+      "suits": "Two or three settings together in a Card.",
+      "avoid": "They are parts of a form with a check: use CheckBox.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "switch_nested",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["settings"]},
+              {"id": "settings", "component": "Card", "title": "Ferry summary", "children": ["delays", "freight", "go"]},
+              {"id": "delays", "component": "Switch", "label": "Delays", "description": "Crossings more than 15 minutes late", "value": {"@path": "/delays"}},
+              {"id": "freight", "component": "Switch", "label": "Freight", "value": {"@path": "/freight"}},
+              {"id": "go", "component": "Button", "label": "Summarise crossings", "action": {"event": {"name": "ask", "context": {"question": {"@call": "formatString", "args": {"value": "Summarise the ferry crossings. Delays: ${/delays}. Freight: ${/freight}."}}}}}}
+            ],
+            "dataModel": {"delays": true, "freight": false}
+          }
+        }
+      ]
+    },
+    {
+      "id": "switch_bound",
+      "kind": "bound",
+      "question": "Which alarms are switched on?",
+      "suits": "A setting for each entry in the data.",
+      "avoid": "The reader cannot change them: use a Table.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "switch_bound",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "rooms"]},
+              {"id": "heading", "component": "Heading", "text": "Rooms to include", "level": "h2"},
+              {"id": "rooms", "component": "Column", "children": {"componentId": "room", "path": "/rooms"}, "gap": "sm"},
+              {"id": "room", "component": "Switch", "label": {"@path": "name"}, "description": {"@path": "note"}, "value": {"@path": "on"}}
+            ],
+            "dataModel": {"rooms": [{"name": "Cold store", "note": "Kept at 4 °C", "on": true}, {"name": "Loading bay", "note": "Open to the yard", "on": false}]}
+          }
+        }
+      ]
+    }
+  ]
+}

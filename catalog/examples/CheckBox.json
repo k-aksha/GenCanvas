@@ -1,0 +1,104 @@
+{
+  "format": 1,
+  "component": "CheckBox",
+  "use": "Agree to something, or opt in, before pressing a button.",
+  "avoid": "A setting that applies at once: use Switch. One of several options: use Select.",
+  "examples": [
+    {
+      "id": "check_box_minimal",
+      "kind": "minimal",
+      "question": "Include retired staff in the count.",
+      "suits": "One yes or no that a button will use.",
+      "avoid": "It takes effect without a button: use Switch.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "check_box_minimal",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["retired", "go"]},
+              {"id": "retired", "component": "CheckBox", "label": "Include retired staff", "value": {"@path": "/retired"}},
+              {"id": "go", "component": "Button", "label": "Count staff", "action": {"event": {"name": "ask", "context": {"question": {"@call": "formatString", "args": {"value": "How many staff are there? Include retired staff: ${/retired}."}}}}}}
+            ],
+            "dataModel": {"retired": false}
+          }
+        }
+      ]
+    },
+    {
+      "id": "check_box_typical",
+      "kind": "typical",
+      "question": "Can I see the accident records?",
+      "suits": "Something that must be accepted before going on.",
+      "avoid": "Nothing depends on it: leave it out.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "check_box_typical",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "note", "agree", "go"]},
+              {"id": "heading", "component": "Heading", "text": "Accident records", "level": "h2"},
+              {"id": "note", "component": "Text", "text": "These pages name people who were hurt."},
+              {"id": "agree", "component": "CheckBox", "label": "I need this for my work", "value": {"@path": "/agree"}, "@checks": [{"condition": {"@path": "/agree"}, "message": "Tick this to go on."}]},
+              {"id": "go", "component": "Button", "label": "Show records", "variant": "primary", "@checks": [{"condition": {"@path": "/agree"}, "message": "Tick the box first."}], "action": {"event": {"name": "ask", "context": {"question": "List the accident records for this year."}}}}
+            ],
+            "dataModel": {"agree": false}
+          }
+        }
+      ]
+    },
+    {
+      "id": "check_box_nested",
+      "kind": "nested",
+      "question": "Which parts of the audit do you want?",
+      "suits": "A few independent yes or no choices in a Card.",
+      "avoid": "Only one may be chosen: use Select.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "check_box_nested",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["form"]},
+              {"id": "form", "component": "Card", "title": "Parts of the audit", "children": ["cash", "stock", "staff", "go"]},
+              {"id": "cash", "component": "CheckBox", "label": "Cash", "value": {"@path": "/parts/cash"}},
+              {"id": "stock", "component": "CheckBox", "label": "Stock", "value": {"@path": "/parts/stock"}},
+              {"id": "staff", "component": "CheckBox", "label": "Staff hours", "value": {"@path": "/parts/staff"}},
+              {"id": "go", "component": "Button", "label": "Summarise the audit", "variant": "primary", "action": {"event": {"name": "ask", "context": {"question": {"@call": "formatString", "args": {"value": "Summarise the audit. Cash: ${/parts/cash}. Stock: ${/parts/stock}. Staff hours: ${/parts/staff}."}}}}}}
+            ],
+            "dataModel": {"parts": {"cash": true, "stock": true, "staff": false}}
+          }
+        }
+      ]
+    },
+    {
+      "id": "check_box_bound",
+      "kind": "bound",
+      "question": "What do I need to pack for the field trip?",
+      "suits": "A checklist from the data. The ticks last until the page is closed.",
+      "avoid": "The ticks must be kept: the app cannot save them.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "check_box_bound",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "items"]},
+              {"id": "heading", "component": "Heading", "text": "Field trip packing list", "level": "h2"},
+              {"id": "items", "component": "Column", "children": {"componentId": "item", "path": "/items"}, "gap": "sm"},
+              {"id": "item", "component": "CheckBox", "label": {"@path": "name"}, "value": {"@path": "packed"}}
+            ],
+            "dataModel": {
+              "items": [{"name": "Waterproof boots", "packed": true}, {"name": "Hand lens", "packed": false}, {"name": "Sample bags", "packed": false}]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

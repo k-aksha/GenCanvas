@@ -1,0 +1,110 @@
+{
+  "format": 1,
+  "component": "BarChart",
+  "use": "Compare categories.",
+  "avoid": "Change over many dates: use LineChart. Shares of one whole: use PieChart.",
+  "examples": [
+    {
+      "id": "bar_chart_minimal",
+      "kind": "minimal",
+      "question": "Which stall sold the most?",
+      "suits": "One measure for a few categories.",
+      "avoid": "There are only two or three numbers: use Metric.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "bar_chart_minimal",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["chart"]},
+              {"id": "chart", "component": "BarChart", "title": "Sales by stall, Saturday", "labels": {"@path": "/labels"}, "series": {"@path": "/series"}}
+            ],
+            "dataModel": {"labels": ["Cheese", "Bread", "Flowers", "Honey"], "series": [{"name": "Sales", "values": [430, 610, 285, 190]}]}
+          }
+        }
+      ]
+    },
+    {
+      "id": "bar_chart_typical",
+      "kind": "typical",
+      "question": "Compare orders by region for the last two years.",
+      "suits": "Two measures side by side for each category.",
+      "avoid": "There are more than four measures: use Heatmap.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "bar_chart_typical",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["answer", "chart", "source"]},
+              {"id": "answer", "component": "Text", "text": "Orders grew everywhere except the south."},
+              {"id": "chart", "component": "BarChart", "title": "Orders by region, 2024 and 2025", "labels": {"@path": "/labels"}, "series": {"@path": "/series"}, "status": {"@path": "/status"}},
+              {"id": "source", "component": "Text", "text": "Source: orders.xlsx", "variant": "caption"}
+            ],
+            "dataModel": {
+              "labels": ["North", "South", "East", "West"],
+              "series": [{"name": "2024", "values": [310, 265, 355, 214]}, {"name": "2025", "values": [352, 240, 402, 246]}],
+              "status": "ready"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "bar_chart_nested",
+      "kind": "nested",
+      "question": "How is each crew's week split, and who worked the most?",
+      "suits": "Parts of a total for each category, with a second view in Tabs.",
+      "avoid": "The totals do not matter: use the percent kind.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "bar_chart_nested",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["views"]},
+              {"id": "views", "component": "Tabs", "tabs": [{"title": "Hours", "child": "hours"}, {"title": "Shares", "child": "shares"}]},
+              {"id": "hours", "component": "BarChart", "title": "Hours by crew and task", "labels": {"@path": "/labels"}, "series": {"@path": "/series"}, "variant": "stacked", "unit": "h", "status": {"@path": "/status"}},
+              {"id": "shares", "component": "BarChart", "title": "Share of hours by task", "labels": {"@path": "/labels"}, "series": {"@path": "/series"}, "variant": "percent", "status": {"@path": "/status"}}
+            ],
+            "dataModel": {
+              "labels": ["Red crew", "Blue crew", "Night crew"],
+              "series": [{"name": "Repairs", "values": [62, 48, 30]}, {"name": "Cleaning", "values": [20, 34, 41]}, {"name": "Travel", "values": [14, 10, 6]}],
+              "status": "ready"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "bar_chart_bound",
+      "kind": "bound",
+      "question": "Rank the trails by number of walkers.",
+      "suits": "A ranking with long names, from the data.",
+      "avoid": "The names are short: use the vertical kind.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "bar_chart_bound",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["chart"]},
+              {"id": "chart", "component": "BarChart", "title": "Walkers on each trail, August", "labels": {"@path": "/trails/names"}, "series": {"@path": "/trails/walkers"}, "orientation": "horizontal", "xLabel": "Walkers", "status": {"@path": "/trails/status"}}
+            ],
+            "dataModel": {
+              "trails": {
+                "names": ["Lighthouse and cliff path", "Old quarry loop", "Three bridges walk", "Heron marsh boardwalk"],
+                "walkers": [{"name": "Walkers", "values": [2140, 1615, 980, 730]}],
+                "status": "ready"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

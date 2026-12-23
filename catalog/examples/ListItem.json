@@ -1,0 +1,103 @@
+{
+  "format": 1,
+  "component": "ListItem",
+  "use": "One entry in a list, with a main line and up to two details. It can be pressed.",
+  "avoid": "Entries with three or more facts to compare: use Table.",
+  "examples": [
+    {
+      "id": "list_item_minimal",
+      "kind": "minimal",
+      "question": "Who runs the print room?",
+      "suits": "One person, file or thing.",
+      "avoid": "The answer reads better as a sentence: use Text.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "list_item_minimal",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [{"id": "root", "component": "Column", "children": ["person"]}, {"id": "person", "component": "ListItem", "title": "Saskia Moreau"}],
+            "dataModel": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "list_item_typical",
+      "kind": "typical",
+      "question": "Which books are due back this week?",
+      "suits": "A short list with a detail and a time or price on the right.",
+      "avoid": "People will sort or compare the details: use Table.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "list_item_typical",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "one", "two", "source"]},
+              {"id": "heading", "component": "Heading", "text": "Due back this week", "level": "h2"},
+              {"id": "one", "component": "ListItem", "title": "The Salt Path of Birds", "description": "Borrowed by J. Amari", "meta": "Tuesday"},
+              {"id": "two", "component": "ListItem", "title": "Knots and Splices", "description": "Borrowed by R. Teller", "meta": "Thursday"},
+              {"id": "source", "component": "Text", "text": "Source: loans.csv", "variant": "caption"}
+            ],
+            "dataModel": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "list_item_nested",
+      "kind": "nested",
+      "question": "What are the main topics of the handbook?",
+      "suits": "Entries that ask a follow-up question when pressed, inside a Card.",
+      "avoid": "Nothing happens on press: leave out the action.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "list_item_nested",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["topics", "all"]},
+              {"id": "topics", "component": "Card", "title": "In the handbook", "description": "Choose one to read more", "children": ["leave", "travel"]},
+              {"id": "leave", "component": "ListItem", "title": "Leave", "description": "Holidays, sickness and family leave", "action": {"event": {"name": "ask", "context": {"question": "What does the handbook say about leave?"}}}},
+              {"id": "travel", "component": "ListItem", "title": "Travel", "description": "Bookings and daily allowance", "action": {"event": {"name": "ask", "context": {"question": "What does the handbook say about travel?"}}}},
+              {"id": "all", "component": "Button", "label": "Open all documents", "variant": "link", "action": {"event": {"name": "open_documents"}}}
+            ],
+            "dataModel": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "list_item_bound",
+      "kind": "bound",
+      "question": "List the parcels waiting at the gate.",
+      "suits": "A list from the data, where pressing an entry asks about it.",
+      "avoid": "The list has more than about twenty entries: use Table.",
+      "messages": [
+        {
+          "version": "1.0",
+          "createSurface": {
+            "surfaceId": "list_item_bound",
+            "catalogId": "https://local.a2ui/catalogs/core/v0.1/catalog.json",
+            "components": [
+              {"id": "root", "component": "Column", "children": ["heading", "parcels"]},
+              {"id": "heading", "component": "Heading", "text": "Parcels at the gate", "level": "h2"},
+              {"id": "parcels", "component": "Column", "children": {"componentId": "parcel", "path": "/parcels"}, "gap": "sm"},
+              {"id": "parcel", "component": "ListItem", "title": {"@path": "to"}, "description": {"@path": "from"}, "meta": {"@path": "weight"}, "action": {"event": {"name": "ask", "context": {"question": {"@call": "formatString", "args": {"value": "What do we know about the parcel for ${to}?"}}}}}}
+            ],
+            "dataModel": {
+              "parcels": [
+                {"to": "Workshop", "from": "From Brandt Tools", "weight": "4.2 kg"},
+                {"to": "Kitchen", "from": "From Orchard Lane", "weight": "11 kg"},
+                {"to": "Studio 3", "from": "From Lumen Glass", "weight": "0.8 kg"}
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
