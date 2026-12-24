@@ -152,3 +152,27 @@ def test_the_computers_own_reader_is_used_when_ollama_does_not_answer(monkeypatc
     monkeypatch.setattr(ocr, "_apple", lambda picture: "_apple")
     monkeypatch.setattr(ocr, "_rapid", lambda picture: "_rapid")
     assert ocr.read_picture(picture()) == used
+
+
+@pytest.mark.parametrize("said, seen, expected", [
+    ("2023", "", ""),  # what the real model made of a blank page
+    ("20n", "", ""),
+    ("PAID", "PAID", "PAID"),
+    ("one two three four", "", "one two three four"),  # a longer reading stands, the other reader is weak on handwriting
+])
+def test_a_few_words_count_only_if_there_is_writing_to_see(monkeypatch, said, seen, expected):
+    monkeypatch.setenv("GENCANVAS_READER", "gemma")
+    monkeypatch.setattr(ocr, "_ollama", answering(["vision"], said))
+    for name in ["_apple", "_rapid"]:
+        monkeypatch.setattr(ocr, name, lambda picture: seen)
+    assert ocr.read_picture(picture()) == expected
+
+
+@pytest.mark.parametrize("size, colour", [((800, 600), "white"), ((800, 600), "black"), ((800, 600), (200, 180, 150)),
+                                          ((1200, 1600), "white"), ((300, 300), "white")])
+def test_a_picture_of_nothing_reads_as_nothing(size, colour):
+    assert ocr.read_picture(Image.new("RGB", size, colour)) == ""
+
+
+def test_a_page_with_one_word_is_still_read():
+    assert "PAID" in ocr.read_picture(picture(["PAID"])).upper()

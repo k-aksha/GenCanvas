@@ -18,6 +18,7 @@ from pathlib import Path
 
 IMAGE_EXT = {".jpg", ".jpeg", ".png"}
 SIDE = 2400  # longer pictures are shrunk to this many pixels, which keeps memory in hand
+FEW = 3
 UNSURE = 0.5  # text the reader is less sure of than this is left out
 
 _reader = None
@@ -63,8 +64,14 @@ def read_picture(picture) -> str:
         if name == "gemma":
             text = _gemma(picture)
             if text is not None:
-                return text
-        return _apple(picture) if sys.platform == "darwin" else _rapid(picture)
+                # On a picture with no writing the model can make some up, a year or a few letters. So a very short
+                # reading stands only if the computer's own reader also sees writing there.
+                return "" if len(text.split()) <= FEW and not _own(picture) else text
+        return _own(picture)
+
+
+def _own(picture) -> str:
+    return _apple(picture) if sys.platform == "darwin" else _rapid(picture)
 
 
 def _png(picture) -> bytes:
