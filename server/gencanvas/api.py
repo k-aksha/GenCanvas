@@ -28,7 +28,7 @@ from .rag_pipeline.parse import parse
 from .rag_pipeline.stage import blocks_to_md, doc_key, md_to_blocks, put_text, staging_dir
 
 from . import ask as asking
-from . import columns, count, doubt, mcp_server, pipeline, research
+from . import columns, compare, count, doubt, mcp_server, pipeline, research
 from .agents import Agents, Gate
 from .guard import guard
 from .keep import Backups, Removed
@@ -522,7 +522,21 @@ def create_app(data: Path | None = None, service: Service | None = None, planner
             word = count.term(q.question)
             each = not word and asking.wants_each(q.question) and asking.wants_overview(q.question)
             try:
-                if each:
+                pair = None
+                if not word and not each:
+                    pair = compare.evidence(q.question, lambda text: passages_for(text, only), [t for t in tables.all() if only is None or t.doc in only])
+                if pair:
+                    (a, b, topic), first, second = pair
+                    names = tuple(re.sub(r"^(the|our|my) ", "", s, flags=re.I) for s in (a, b))
+                    say(f"Reading {names[0]} and {names[1]} apart")
+                    step = "Model's plan"
+                    text = lambda hits: "\n".join(h.text for h in hits)
+                    rows = compare.unnamed(compare.checked(helper.compare(topic, names[0], text(first), names[1], text(second)), text(first), text(second)), names)
+                    if not rows:
+                        pair = None  # nothing could be set side by side, so answer it the ordinary way
+                if pair:
+                    pass
+                elif each:
                     store, docs = svc.store(COLLECTION), shared(only)
                     parts = []
                     for i, d in enumerate(docs[:MAX_EACH], 1):
@@ -552,7 +566,9 @@ def create_app(data: Path | None = None, service: Service | None = None, planner
                         answer_id = tables.db.execute("INSERT INTO answers(question,messages,meta) VALUES(?, '[]', '{}')", (q.question,)).lastrowid
                 step = "Building the A2UI"
                 surface = f"answer-{answer_id or 'agent'}"
-                if word:
+                if pair:
+                    messages, meta = compare.compose(surface, names, rows, first, second)
+                elif word:
                     messages, meta = asking.compose_count(surface, word, counted(word, only))
                 elif each:
                     messages, meta = asking.compose_each(surface, parts, max(0, len(docs) - MAX_EACH))

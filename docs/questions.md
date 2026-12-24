@@ -41,3 +41,7 @@ Open **Show passages** to read the source text, and **How this was answered** to
 - It does not search the web.
 - It does not notice when two documents contradict each other.
 - It answers in English only.
+
+## Compare two documents
+
+Ask "Compare the Maple lease and the Cedar lease". Each document is searched and read on its own, then the two are set side by side. "Not found" means that side’s passages did not say. It reads the closest passages, not every page, so a long contract may state something the table misses.
