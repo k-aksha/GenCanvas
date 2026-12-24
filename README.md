@@ -35,7 +35,7 @@ Google's A2UI validator checks the message and the app draws it. Each answer sho
 
 ## Reading documents
 
-Photos (JPG, PNG) and scanned PDF pages are read on your computer by RapidOCR (`rag_pipeline/ocr.py`). Flat printed pages read well; faint scans and handwriting can be misread, and tables in them are read as text, not charted.
+Photos (JPG, PNG) and scanned PDF pages are read on your computer (`rag_pipeline/ocr.py`): a Mac uses Apple's own reader, Windows uses the Gemma model when it has its vision file, and otherwise RapidOCR does it. Handwriting is often misread, and tables in pictures are read as text, not charted.
 
 Files are read one at a time in the background. The percentage follows pages checked for tables and passages indexed. Questions go ahead of a file being read, so they wait about a second at most. Files still waiting when the server stops must be added again.
 

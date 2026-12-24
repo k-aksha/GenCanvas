@@ -13,8 +13,9 @@ dependencies = [
   "mcp>=2.4,<3",
   "numpy>=1.26",
   "pypdf>=4.0",
-  "rapidocr>=3.10,<4",
-  "onnxruntime>=1.20",
+  "rapidocr>=3.10,<4 ; sys_platform != 'darwin'",
+  "onnxruntime>=1.20 ; sys_platform != 'darwin'",
+  "pyobjc-framework-vision>=10 ; sys_platform == 'darwin'",
 ]
 
 [dependency-groups]

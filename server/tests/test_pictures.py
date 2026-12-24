@@ -12,6 +12,7 @@ from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen import canvas
 
 from gencanvas.api import create_app
+from gencanvas.rag_pipeline import ocr
 from gencanvas.rag_pipeline.config import Config
 from gencanvas.rag_pipeline.embed import HashEmbedder
 from gencanvas.rag_pipeline.ocr import lines
@@ -102,3 +103,42 @@ def test_a_broken_picture_is_refused_with_its_name(site, tmp_path):
 def test_words_on_one_line_stay_on_one_line_in_reading_order():
     found = [(400, 102, 480, 130, "48"), (80, 100, 200, 130, "Oat flour"), (80, 180, 190, 210, "Rye flour"), (400, 179, 450, 209, "17")]
     assert lines(found) == "Oat flour  48\nRye flour  17"
+
+
+def test_each_kind_of_computer_gets_its_reader(monkeypatch):
+    monkeypatch.delenv("GENCANVAS_READER", raising=False)
+    for system, expected in [("darwin", "apple"), ("win32", "gemma"), ("linux", "rapid")]:
+        monkeypatch.setattr(ocr.sys, "platform", system)
+        assert ocr.reader() == expected
+
+
+def answering(capabilities, said):
+    def ollama(path, body):
+        if path == "/api/show":
+            return {"capabilities": capabilities}
+        assert body["messages"][0]["images"], "the picture was not sent"
+        return {"message": {"content": said}}
+
+    return ollama
+
+
+@pytest.mark.parametrize("capabilities, said, expected", [
+    (["completion", "vision"], "Pay invoice 4071\n", "Pay invoice 4071"),
+    (["completion", "vision"], "NOTHING.", ""),
+    (["completion"], "made up", "from the other reader"),  # a model that cannot see is never asked
+])
+def test_gemma_reads_only_when_it_can_see(monkeypatch, capabilities, said, expected):
+    monkeypatch.setenv("GENCANVAS_READER", "gemma")
+    monkeypatch.setattr(ocr, "_ollama", answering(capabilities, said))
+    monkeypatch.setattr(ocr, "_rapid", lambda picture: "from the other reader")
+    assert ocr.read_picture(picture()) == expected
+
+
+def test_the_other_reader_is_used_when_ollama_does_not_answer(monkeypatch):
+    def down(path, body):
+        raise ConnectionRefusedError
+
+    monkeypatch.setenv("GENCANVAS_READER", "gemma")
+    monkeypatch.setattr(ocr, "_ollama", down)
+    monkeypatch.setattr(ocr, "_rapid", lambda picture: "from the other reader")
+    assert ocr.read_picture(picture()) == "from the other reader"
