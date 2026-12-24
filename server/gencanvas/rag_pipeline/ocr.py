@@ -9,6 +9,7 @@ from __future__ import annotations
 import base64
 import json
 import os
+import re
 import sys
 import threading
 import urllib.request
@@ -106,6 +107,9 @@ def _ollama(path: str, body: dict) -> dict:
 ASK = ("Copy out all the text in this picture, line by line, exactly as written. "
        "Do not correct, explain or add anything. If there is no text, reply NOTHING.")
 
+# Asked to reply NOTHING, the model may still say it in a sentence. Only a reply that is all of that counts.
+NO_TEXT = re.compile(r"(nothing|there is no (visible |readable |legible )?text( (in|on) (the|this) (image|picture|page))?)[ .!]*", re.I)
+
 
 def _gemma(picture) -> str | None:
     """The answering model reads the picture. None if it cannot see pictures or Ollama does not answer."""
@@ -120,7 +124,7 @@ def _gemma(picture) -> str | None:
     except (OSError, ValueError):
         return None
     text = reply.get("message", {}).get("content", "").strip()
-    return "" if text.strip(" .").upper() == "NOTHING" else text
+    return "" if NO_TEXT.fullmatch(text) else text
 
 
 def _rapid(picture) -> str:

@@ -85,6 +85,14 @@ RENDERER gemma4
 PARSER gemma4
 ```
 
+**On Windows, to read photos and handwriting with Gemma:** from the same page, also download `gemma-4-E2B-it-mmproj.gguf` (about 1 GB), and add it as a second line under the first:
+
+```text
+FROM ./gemma-4-E2B-it-mmproj.gguf
+```
+
+Without it, pictures are read by a simpler reader that manages handwriting poorly.
+
 Then give it the name GenCanvas looks for:
 
 ```bash

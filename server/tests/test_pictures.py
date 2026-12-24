@@ -125,6 +125,8 @@ def answering(capabilities, said):
 @pytest.mark.parametrize("capabilities, said, expected", [
     (["completion", "vision"], "Pay invoice 4071\n", "Pay invoice 4071"),
     (["completion", "vision"], "NOTHING.", ""),
+    (["completion", "vision"], "There is no text in the image.", ""),  # what the real model said of a blank page
+    (["completion", "vision"], "There is no text in the contract that covers damp.", "There is no text in the contract that covers damp."),
     (["completion"], "made up", "from the other reader"),  # a model that cannot see is never asked
 ])
 def test_gemma_reads_only_when_it_can_see(monkeypatch, capabilities, said, expected):
