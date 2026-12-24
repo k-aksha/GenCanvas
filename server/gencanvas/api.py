@@ -46,7 +46,7 @@ BATCH = 16  # passages indexed in one go, about a second. A question waits for o
 MAX_BYTES = 50 * 1024 * 1024
 # Which version of the answering code this is. A saved answer from another version is not given again.
 VERSION = hashlib.sha256(b"".join(p.read_bytes() for p in sorted(Path(__file__).parent.rglob("*.py")))).hexdigest()[:12]
-TYPES = {".pdf", ".md", ".txt"}
+TYPES = {".pdf", ".md", ".txt", ".jpg", ".jpeg", ".png"}
 
 
 class Drawn(BaseModel):
@@ -204,8 +204,8 @@ def create_app(data: Path | None = None, service: Service | None = None, planner
     def save(file: UploadFile) -> Path:
         name = re.sub(r"[^\w. -]", "_", Path(file.filename or "").name).lstrip(".")
         if Path(name).suffix.lower() not in TYPES:
-            metrics.parsed(name, "refused", reason="Not a PDF, Markdown or text file")
-            raise HTTPException(415, "Please upload a PDF, Markdown or text file.")
+            metrics.parsed(name, "refused", reason="Not a PDF, Markdown, text or picture file")
+            raise HTTPException(415, "Please upload a PDF, Markdown, text, JPG or PNG file.")
         body = file.file.read(MAX_BYTES + 1)
         if len(body) > MAX_BYTES:
             metrics.parsed(name, "refused", reason="Larger than 50 MB")
@@ -252,7 +252,7 @@ def create_app(data: Path | None = None, service: Service | None = None, planner
             raise HTTPException(422, f"Could not read {path.name}: {e}.") from e
         passages = [c.text for c in chunk_blocks(md_to_blocks(text), svc.cfg.chunk_words, svc.cfg.chunk_overlap)] if text.strip() else []
         if not passages:
-            raise HTTPException(422, f"Could not read {path.name}: it has no text. If it is a scan, only pictures of the pages are inside.")
+            raise HTTPException(422, f"Could not read {path.name}: no text was found in it.")
         now = svc.store(COLLECTION).find_by_path(str(path))
         if now and now["sha256"] == hashlib.sha256(text.encode()).hexdigest():
             return text, {}  # the same text is there already

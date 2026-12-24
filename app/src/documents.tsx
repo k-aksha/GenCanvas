@@ -7,7 +7,7 @@ export type Doc = {id: number; name: string; chunks: number; tables: {title: str
 export type Job = {id: number; name: string; state: 'waiting' | 'reading' | 'failed'; percent: number; stage: string; error: string | null};
 type Found = {count: number; page?: number | null; before?: string; match?: string; after?: string};
 
-const ACCEPT = '.pdf,.md,.txt';
+const ACCEPT = '.pdf,.md,.txt,.jpg,.jpeg,.png';
 const kindOf = (name: string) => name.split('.').pop()!.toLowerCase();
 const n = (v: number) => v.toLocaleString('en');
 const plural = (v: number, one: string) => `${n(v)} ${one}${v === 1 ? '' : 's'}`;
@@ -120,7 +120,7 @@ export function AddDocuments({docs, uploads, done}: {docs: Doc[]; uploads: Uploa
   const [over, setOver] = useState(false);
   return (
     <div className="stream adding" onDragOver={e => { e.preventDefault(); setOver(true); }} onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false); }} onDrop={e => { e.preventDefault(); setOver(false); uploads.add([...e.dataTransfer.files]); }}>
-      <FilePicker uploads={uploads} className={`target ${over ? 'over' : ''}`} label="Choose documents" focus><Icon name="plus" /><strong>Choose documents</strong><span className="caption">{TOUCH ? '' : `Press ${ENTER}, or drop them anywhere here. `}PDF, Markdown or text, up to 50 MB each.</span></FilePicker>
+      <FilePicker uploads={uploads} className={`target ${over ? 'over' : ''}`} label="Choose documents" focus><Icon name="plus" /><strong>Choose documents</strong><span className="caption">{TOUCH ? '' : `Press ${ENTER}, or drop them anywhere here. `}PDF, Markdown, text or photos, up to 50 MB each.</span></FilePicker>
       {uploads.error && <p className="error" role="alert">{uploads.error}</p>}
       <div className="grid">{uploads.jobs.map(j => <JobCard key={j.id} job={j} dismiss={uploads.dismiss} />)}</div>
       <p className="caption" role="status">{uploads.sending ? 'Adding your files…' : docs.length ? `${plural(docs.length, 'document')} ready to ask about.` : 'They stay on this computer.'}</p>
@@ -202,7 +202,7 @@ export function Documents({docs, reload, uploads}: {docs: Doc[]; reload: () => P
             );
           })}
         </div>
-        {!shown.length && !searching && !uploads.jobs.length && <p className="nothing">{docs.length ? 'No documents match.' : 'No documents yet. Add PDF, Markdown or text files, as many as you like.'}</p>}
+        {!shown.length && !searching && !uploads.jobs.length && <p className="nothing">{docs.length ? 'No documents match.' : 'No documents yet. Add PDF, Markdown, text or photo files, as many as you like.'}</p>}
         <RecentlyRemoved docs={docs} uploads={uploads} />
       </div>
     </div>

@@ -1,6 +1,6 @@
 """Document parsing -> markdown blocks.
 
-PDFs are read with pypdf. Set GENCANVAS_PARSER=docling, with the docling package installed, for scanned or complicated layouts.
+PDFs are read with pypdf. A page with no text on it, and a photo, is read as a picture (ocr.py). Set GENCANVAS_PARSER=docling, with the docling package installed, for scanned or complicated layouts.
 Docling is imported only when it is used, because it is large.
 """
 from __future__ import annotations
@@ -10,11 +10,13 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+from .ocr import IMAGE_EXT, read_image, read_pdf_page
+
 TEXT_EXT = {".md", ".markdown", ".txt", ".rst"}
 HTML_EXT = {".html", ".htm"}
 PDF_EXT = {".pdf"}
 DOCLING_EXT = {".docx", ".pptx", ".xlsx"}
-SUPPORTED = TEXT_EXT | HTML_EXT | PDF_EXT | DOCLING_EXT
+SUPPORTED = TEXT_EXT | HTML_EXT | PDF_EXT | IMAGE_EXT | DOCLING_EXT
 
 
 @dataclass
@@ -52,7 +54,13 @@ def _parse_pdf_basic(path: Path) -> list[Block]:
     from pypdf import PdfReader
 
     reader = PdfReader(str(path))
-    return [Block(text=(p.extract_text() or ""), page=i + 1) for i, p in enumerate(reader.pages)]
+    blocks = []
+    for number, p in enumerate(reader.pages, 1):
+        text = p.extract_text() or ""
+        if not text.strip() and "/XObject" in (p.get("/Resources") or {}):  # no text, but something is drawn: a scan
+            text = read_pdf_page(path, number)
+        blocks.append(Block(text=text, page=number))
+    return blocks
 
 
 def _parse_docling(path: Path) -> list[Block]:
@@ -64,6 +72,8 @@ def _parse_docling(path: Path) -> list[Block]:
 
 def parse(path: Path, parser: str = "auto") -> list[Block]:
     ext = path.suffix.lower()
+    if ext in IMAGE_EXT:
+        return [Block(read_image(path), page=1)]
     if ext in TEXT_EXT:
         return [Block(read_text(path))]
     if ext in HTML_EXT:

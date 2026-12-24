@@ -47,7 +47,7 @@ function AddStep({docs, uploads}: {docs: Doc[]; uploads: Uploads}) {
   return (
     <>
       <h2>Add your documents</h2>
-      <p>Reports, invoices, policies and contracts, as PDF, Markdown or text files. They stay on this computer.</p>
+      <p>Reports, invoices, policies and contracts, as PDF, Markdown, text files or photos. They stay on this computer.</p>
       <div className="stand">
         <FilePicker uploads={uploads} className={docs.length ? 'secondary' : 'primary'} label="Add documents"><Icon name="plus" />{docs.length ? 'Add more documents' : 'Add documents'}</FilePicker>
         {uploads.jobs.slice(0, 2).map(j => <div className="reading" key={j.id}><span className="clip">{j.name}</span>{j.state === 'failed' ? <p className="error">{j.error}</p> : <Progress job={j} />}</div>)}

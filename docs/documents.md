@@ -2,9 +2,18 @@
 
 ## What you can add
 
-PDF, Markdown and plain text files, up to 50 MB each. Add as many as you like at once. They are read one at a time, in the background.
+PDF, Markdown and plain text files, and photos (JPG or PNG), up to 50 MB each. Add as many as you like at once. They are read one at a time, in the background.
 
-A scanned PDF is only a picture of text. Reading those is not supported yet. A PDF locked with a password must be saved without it first.
+## Photos and scans
+
+A photo, or a scanned page inside a PDF, is read on your computer. Nothing is sent anywhere. Reading takes a second or two a page.
+
+- Flat, well-lit, printed pages read best. Faint or speckled scans read badly.
+- Handwriting can be misread. Check figures against the page.
+- Tables in a photo or scan are read as text only, so no chart is drawn from them.
+- iPhone HEIC photos must be saved as JPG first.
+
+A PDF locked with a password must be saved without it first.
 
 ## Add and remove
 

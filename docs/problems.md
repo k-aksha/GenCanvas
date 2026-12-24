@@ -29,7 +29,7 @@ The page goes on by itself once it is solved.
 - Open **Show passages** and see whether the right text was found.
 - Use words that appear in the document.
 - For figures, open **Knowledge base** and check that the table was found.
-- A scanned PDF has no text to find.
+- Text from a photo or a scan can be misread. Open **Show passages** and compare it with the page.
 
 ## Answers are slow
 

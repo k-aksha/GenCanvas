@@ -8,7 +8,7 @@ type Item = {id: Place; name: string; icon: Parameters<typeof Icon>[0]['name']; 
 /** Clockwise from the top. `key` picks it while the ring is open, or together with Alt. */
 export const ITEMS: Item[] = [
   {id: 'new', name: 'New question', icon: 'chat', key: 'N', about: 'Start with an empty canvas'},
-  {id: 'add', name: 'Add documents', icon: 'plus', key: 'A', about: 'PDF, Markdown or text files'},
+  {id: 'add', name: 'Add documents', icon: 'plus', key: 'A', about: 'PDF, text files or photos'},
   {id: 'documents', name: 'Knowledge base', icon: 'file', key: 'K', about: 'The files your answers come from'},
   {id: 'history', name: 'History', icon: 'history', key: 'H', about: 'Every answer, to open again'},
   {id: 'metrics', name: 'Metrics', icon: 'chart', key: 'M', about: 'How well files were read and answers made'},
