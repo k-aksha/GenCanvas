@@ -9,6 +9,7 @@ import re
 from concurrent.futures import ThreadPoolExecutor
 
 from . import ask as asking
+from . import compare
 from .models import Model, fill_form
 
 MAX_PARTS = 3
@@ -34,8 +35,13 @@ def _form(model: Model, system: str, user: str, schema: dict, limit: int) -> dic
         return None  # cut off: these steps are helpful, not essential
 
 
+COMPARE = """You set two documents side by side, using only the text given. Make a separate row for every single fact, such as a price, a period of time, a deadline, a day or a penalty.
+"aspect" is a short name for that one fact, two or three words, never a name or address from either document: the same words must fit both sides. "first" is what the First text says about it and "second" what the Second text says about the same thing, a few words each, with figures copied exactly. Never put a whole sentence or document in a cell.
+If a text does not say, write "Not found". Never carry a fact from one side to the other."""
+
+
 class Helper:
-    """The model's two extra jobs."""
+    """The model's three extra jobs."""
 
     def __init__(self, models):
         self.models = models  # looked up each time, because the user can switch models
@@ -58,12 +64,24 @@ class Helper:
         return _form(self.models.current, asking.RULES, f"{asking.sources_text(hits, tables)}\n\n{JUDGE.format(question=question)}", schema, 120)
 
 
+    def compare(self, topic: str, first: str, first_text: str, second: str, second_text: str) -> list[dict]:
+        cell = {"type": "string", "maxLength": 60}
+        schema = {"type": "object", "properties": {"rows": {"type": "array", "maxItems": compare.ROWS, "items": {
+            "type": "object", "properties": {"aspect": {"type": "string", "maxLength": 30}, "first": cell, "second": cell}, "required": ["aspect", "first", "second"]}}}, "required": ["rows"]}
+        about = f" Compare them on: {topic}." if topic else ""
+        r = _form(self.models.current, COMPARE, f"First: {first}\n{first_text}\n\nSecond: {second}\n{second_text}\n\n{about}".strip(), schema, 500)
+        return (r or {}).get("rows", [])
+
+
 class NoHelper:
     def split(self, question):
         return [question]
 
     def judge(self, question, hits, tables):
         return None
+
+    def compare(self, topic, first, first_text, second, second_text):
+        return []
 
 
 def gather(parts: list[str], search, helper, tables: list, say) -> list[dict]:
