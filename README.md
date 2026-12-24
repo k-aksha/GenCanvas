@@ -14,7 +14,7 @@ cd GenCanvas
 ./gencanvas
 ```
 
-It lists what it has to download (about 4 GB, mostly the models), asks first, builds the page and opens http://localhost:8790. The same command starts it every time after. `./gencanvas --check` only reports what is missing. It has been tried on a Mac, not yet on Linux. On Windows, follow [the steps by hand](docs/start.md).
+It lists what it has to download (about 5 GB, mostly the models), asks first, builds the page and opens http://localhost:8790. The same command starts it every time after. `./gencanvas --check` only reports what is missing. It has been tried on a Mac, not yet on Linux. On Windows, follow [the steps by hand](docs/start.md).
 
 A sample report from an invented company is in `server/sample/`. Uploads and answers are kept in `data/`, which git ignores.
 
@@ -35,7 +35,7 @@ Google's A2UI validator checks the message and the app draws it. Each answer sho
 
 ## Reading documents
 
-Photos (JPG, PNG) and scanned PDF pages are read on your computer (`rag_pipeline/ocr.py`): a Mac uses Apple's own reader, Windows uses the Gemma model when it has its vision file, and otherwise RapidOCR does it. Handwriting is often misread, and tables in pictures are read as text, not charted.
+Photos (JPG, PNG) and scanned PDF pages are read on your computer by the same Gemma model, using its vision file (`rag_pipeline/ocr.py`). Without it a Mac uses Apple's reader and other computers use RapidOCR. Handwriting can be misread, and tables in pictures are read as text, not charted.
 
 Files are read one at a time in the background. The percentage follows pages checked for tables and passages indexed. Questions go ahead of a file being read, so they wait about a second at most. Files still waiting when the server stops must be added again.
 

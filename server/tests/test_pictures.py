@@ -105,11 +105,11 @@ def test_words_on_one_line_stay_on_one_line_in_reading_order():
     assert lines(found) == "Oat flour  48\nRye flour  17"
 
 
-def test_each_kind_of_computer_gets_its_reader(monkeypatch):
+def test_every_kind_of_computer_reads_with_gemma(monkeypatch):
     monkeypatch.delenv("GENCANVAS_READER", raising=False)
-    for system, expected in [("darwin", "apple"), ("win32", "gemma"), ("linux", "rapid")]:
+    for system in ["darwin", "win32", "linux"]:
         monkeypatch.setattr(ocr.sys, "platform", system)
-        assert ocr.reader() == expected
+        assert ocr.reader() == "gemma"
 
 
 def answering(capabilities, said):
@@ -132,15 +132,23 @@ def answering(capabilities, said):
 def test_gemma_reads_only_when_it_can_see(monkeypatch, capabilities, said, expected):
     monkeypatch.setenv("GENCANVAS_READER", "gemma")
     monkeypatch.setattr(ocr, "_ollama", answering(capabilities, said))
-    monkeypatch.setattr(ocr, "_rapid", lambda picture: "from the other reader")
+    other_reader(monkeypatch)
     assert ocr.read_picture(picture()) == expected
 
 
-def test_the_other_reader_is_used_when_ollama_does_not_answer(monkeypatch):
+def other_reader(monkeypatch):
+    for name in ["_apple", "_rapid"]:
+        monkeypatch.setattr(ocr, name, lambda picture: "from the other reader")
+
+
+@pytest.mark.parametrize("system, used", [("darwin", "_apple"), ("win32", "_rapid"), ("linux", "_rapid")])
+def test_the_computers_own_reader_is_used_when_ollama_does_not_answer(monkeypatch, system, used):
     def down(path, body):
         raise ConnectionRefusedError
 
     monkeypatch.setenv("GENCANVAS_READER", "gemma")
+    monkeypatch.setattr(ocr.sys, "platform", system)
     monkeypatch.setattr(ocr, "_ollama", down)
-    monkeypatch.setattr(ocr, "_rapid", lambda picture: "from the other reader")
-    assert ocr.read_picture(picture()) == "from the other reader"
+    monkeypatch.setattr(ocr, "_apple", lambda picture: "_apple")
+    monkeypatch.setattr(ocr, "_rapid", lambda picture: "_rapid")
+    assert ocr.read_picture(picture()) == used

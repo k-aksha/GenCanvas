@@ -6,10 +6,10 @@ PDF, Markdown and plain text files, and photos (JPG or PNG), up to 50 MB each. A
 
 ## Photos and scans
 
-A photo, or a scanned page inside a PDF, is read on your computer. Nothing is sent anywhere. A Mac uses Apple's own reader. Windows uses the answering model if it can see pictures, and another reader if it cannot.
+A photo, or a scanned page inside a PDF, is read on your computer. Nothing is sent anywhere. The answering model reads it, which takes a few seconds a page.
 
 - Flat, well-lit, printed pages read best. Faint or speckled scans read badly.
-- Handwriting is often misread, about one word in four on the pages tried on a Mac. Check names and figures against the page.
+- Neat handwriting read well on the few pages tried. It can still be misread, and small spelling slips may be tidied. Check names and figures against the page.
 - Tables in a photo or scan are read as text only, so no chart is drawn from them.
 - iPhone HEIC photos must be saved as JPG first.
 

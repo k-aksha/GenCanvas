@@ -10,6 +10,9 @@ URL=http://localhost:${GENCANVAS_PORT:-8790}
 # Google's own file, at the version GenCanvas was tested with
 GGUF_URL=https://huggingface.co/google/gemma-4-E2B-it-qat-q4_0-gguf/resolve/675cff42a74c774d6cb76f76d8eacb49b48c9b93/gemma-4-E2B_q4_0-it.gguf
 GGUF_SHA=fa401b55b07ee70a54c6dae3903c783a6e65064312529ea57175cb5f8dec6634
+# The file that lets the model see pictures, from the same place
+MMPROJ_URL=${GGUF_URL%/*}/gemma-4-E2B-it-mmproj.gguf
+MMPROJ_SHA=021059cce659fe7f9170d5599761d7bbaf644b798dab9503aca30dc43e6beb14
 DOWNLOADS=data/setup
 export OLLAMA_HOST="$OLLAMA"
 
@@ -102,7 +105,7 @@ fi
 # --- what has to be downloaded
 INSTALLED=$(ollama list | awk 'NR > 1 { print $1 }')
 installed() { printf '%s\n' "$INSTALLED" | grep -qxF -e "$1" -e "$1:latest"; }
-GET= GET_SEARCH= GET_MODEL= ROOM=0  # room in MB
+GET= GET_SEARCH= GET_MODEL= GET_VISION= BASE= ROOM=0  # room in MB
 if ! installed "$SEARCH"; then
   GET_SEARCH=1 ROOM=$((ROOM + 700))
   [ "$SEARCH" = embeddinggemma ] && size=" (0.6 GB)" || size=
@@ -114,6 +117,19 @@ if ! installed "$MODEL"; then
   GET_MODEL=1 ROOM=$((ROOM + 6800))  # there are two copies for a moment
   GET="$GET
   $MODEL, the answering model (3.3 GB), Google's Gemma 4 E2B from Hugging Face"
+fi
+VISION="
+  the model's vision file (1 GB), which reads photos and handwriting, from Hugging Face"
+if [ -n "$GET_MODEL" ]; then
+  GET_VISION=1 ROOM=$((ROOM + 2000))
+  GET="$GET$VISION"
+elif [ "$MODEL" = gemma4-e2b-base ] && ! ollama show "$MODEL" 2> /dev/null | grep -qw vision; then
+  # Set up before pictures could be read. Adding the file needs the model's own, which only a local Ollama has.
+  BASE=$(ollama show "$MODEL" --modelfile 2> /dev/null | sed -n 's/^FROM //p' | head -n 1)
+  if [ -f "$BASE" ]; then
+    GET_VISION=1 ROOM=$((ROOM + 2000))
+    GET="$GET$VISION"
+  fi
 fi
 if [ -n "$PACKAGES" ]; then
   ROOM=$((ROOM + 200))
@@ -141,7 +157,15 @@ if [ -n "$GET" ]; then
   if [ -z "$YES" ]; then
     printf 'Your documents stay on this computer. Download now? [y/N] '
     read -r reply || reply=
-    case $reply in [yY]|[yY][eE][sS]) ;; *) echo; stop "Nothing was downloaded." ;; esac
+    case $reply in
+      [yY]|[yY][eE][sS]) ;;
+      *)
+        echo
+        # Without the vision file everything else still works, so a no to that alone does not stop the start.
+        [ "$GET" = "$VISION" ] && [ -n "$BASE" ] || stop "Nothing was downloaded."
+        GET_VISION=
+        echo "Nothing was downloaded. Photos will be read by a simpler reader." ;;
+    esac
   fi
 fi
 
@@ -149,21 +173,33 @@ if [ -n "$GET_SEARCH" ]; then
   echo "Getting the search model"
   ollama pull "$SEARCH" || stop "The download stopped. Run ./gencanvas again to go on from there."
 fi
-if [ -n "$GET_MODEL" ]; then
-  echo "Getting the answering model"
-  mkdir -p "$DOWNLOADS"
-  part=$DOWNLOADS/model.gguf.part
-  right() { [ "$( (shasum -a 256 "$part" 2> /dev/null || sha256sum "$part") | cut -d ' ' -f 1)" = "$GGUF_SHA" ]; }
+# fetch NAME URL SHA SIZE: into $DOWNLOADS, carrying on where it stopped, and only the file Google published is kept
+fetch() {
+  part=$DOWNLOADS/$1.part
   # A whole file from last time needs no download, and curl would call it an error.
-  if [ ! -f "$part" ] || [ "$(wc -c < "$part")" -lt 3349516256 ]; then
-    curl -fL --progress-bar -C - -o "$part" "$GGUF_URL" || stop "The download stopped. Run ./gencanvas again to go on from there."
+  if [ ! -f "$part" ] || [ "$(wc -c < "$part")" -lt "$4" ]; then
+    curl -fL --progress-bar -C - -o "$part" "$2" || stop "The download stopped. Run ./gencanvas again to go on from there."
   fi
   echo "Checking the file"
-  if ! right; then
+  if [ "$( (shasum -a 256 "$part" 2> /dev/null || sha256sum "$part") | cut -d ' ' -f 1)" != "$3" ]; then
     rm -f "$part"
     stop "The file is not the one Google published, so it was deleted. Run ./gencanvas again to download it afresh."
   fi
-  printf 'FROM ./model.gguf.part\nTEMPLATE {{ .Prompt }}\nRENDERER gemma4\nPARSER gemma4\n' > "$DOWNLOADS/Modelfile"
+}
+if [ -n "$GET_MODEL$GET_VISION" ]; then
+  mkdir -p "$DOWNLOADS"
+  if [ -n "$GET_MODEL" ]; then
+    echo "Getting the answering model"
+    fetch model.gguf "$GGUF_URL" "$GGUF_SHA" 3349516256
+    BASE=./model.gguf.part
+  fi
+  echo "FROM $BASE" > "$DOWNLOADS/Modelfile"
+  if [ -n "$GET_VISION" ]; then
+    echo "Getting the vision file"
+    fetch mmproj.gguf "$MMPROJ_URL" "$MMPROJ_SHA" 986833664
+    echo "FROM ./mmproj.gguf.part" >> "$DOWNLOADS/Modelfile"
+  fi
+  printf 'TEMPLATE {{ .Prompt }}\nRENDERER gemma4\nPARSER gemma4\n' >> "$DOWNLOADS/Modelfile"
   ollama create "$MODEL" -f "$DOWNLOADS/Modelfile" || stop "Ollama could not add the model. Update Ollama, then run ./gencanvas again. The file is kept, so it is not downloaded twice."
   rm -rf "$DOWNLOADS"  # Ollama keeps its own copy
 fi

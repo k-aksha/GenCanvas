@@ -17,7 +17,7 @@ On a Mac or Linux, from the project folder:
 ./gencanvas
 ```
 
-The first time, it lists what it has to download, about 4 GB, and asks before it starts. Then it builds the page and opens it. If a program is missing, it says which one and where to get it. If a download breaks off, run the same command again and it goes on from there.
+The first time, it lists what it has to download, about 5 GB, and asks before it starts. Then it builds the page and opens it. If a program is missing, it says which one and where to get it. If a download breaks off, run the same command again and it goes on from there.
 
 Use the same command every time after that. It takes a second or two. Leave the terminal open while you use GenCanvas, and press Control and C there to stop.
 
@@ -27,7 +27,7 @@ To see what is missing without changing anything:
 ./gencanvas --check
 ```
 
-The first time needs about 8 GB of free space. About 4 GB stays in use.
+The first time needs about 10 GB of free space. About 5 GB stays in use.
 
 ## Try it
 
@@ -76,22 +76,17 @@ The search model:
 ollama pull embeddinggemma
 ```
 
-The answering model is Gemma 4 E2B. Download [Google's 4-bit file](https://huggingface.co/google/gemma-4-E2B-it-qat-q4_0-gguf), then make a file named `Modelfile` next to it. Use the name of the file you downloaded:
+The answering model is Gemma 4 E2B. From [Google's download page](https://huggingface.co/google/gemma-4-E2B-it-qat-q4_0-gguf), get the model `gemma-4-E2B_q4_0-it.gguf` (3.3 GB) and its vision file `gemma-4-E2B-it-mmproj.gguf` (1 GB). Next to them, make a file named `Modelfile`:
 
 ```text
-FROM ./your-download.gguf
+FROM ./gemma-4-E2B_q4_0-it.gguf
+FROM ./gemma-4-E2B-it-mmproj.gguf
 TEMPLATE {{ .Prompt }}
 RENDERER gemma4
 PARSER gemma4
 ```
 
-**On Windows, to read photos and handwriting with Gemma:** from the same page, also download `gemma-4-E2B-it-mmproj.gguf` (about 1 GB), and add it as a second line under the first:
-
-```text
-FROM ./gemma-4-E2B-it-mmproj.gguf
-```
-
-Without it, pictures are read by a simpler reader that manages handwriting poorly.
+The vision file reads photos and handwriting. Without it, a simpler reader does, and manages handwriting less well.
 
 Then give it the name GenCanvas looks for:
 

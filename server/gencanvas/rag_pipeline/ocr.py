@@ -1,8 +1,8 @@
 """Text in pictures: photos, and PDF pages that are only a picture of a page. Runs on this computer.
 
-Which reader depends on the computer: a Mac uses Apple's own, Windows asks the Gemma model in Ollama,
-and everything else uses RapidOCR. GENCANVAS_READER (apple, gemma or rapid) overrides that. A misread is
-possible, above all with handwriting.
+The Gemma model in Ollama reads them. If it cannot see pictures or does not answer, a Mac uses Apple's
+own reader and other computers use RapidOCR. GENCANVAS_READER (gemma, apple or rapid) picks one. A misread
+is possible, above all with handwriting.
 """
 from __future__ import annotations
 
@@ -47,7 +47,7 @@ def lines(found: list[tuple[float, float, float, float, str]]) -> str:
 
 
 def reader() -> str:
-    return os.environ.get("GENCANVAS_READER") or {"darwin": "apple", "win32": "gemma"}.get(sys.platform, "rapid")
+    return os.environ.get("GENCANVAS_READER") or "gemma"
 
 
 def read_picture(picture) -> str:
@@ -58,11 +58,13 @@ def read_picture(picture) -> str:
         name = reader()
         if name == "apple":
             return _apple(picture)
+        if name == "rapid":
+            return _rapid(picture)
         if name == "gemma":
             text = _gemma(picture)
             if text is not None:
                 return text
-        return _rapid(picture)
+        return _apple(picture) if sys.platform == "darwin" else _rapid(picture)
 
 
 def _png(picture) -> bytes:

@@ -9,6 +9,8 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 MODEL_SHA = "fa401b55b07ee70a54c6dae3903c783a6e65064312529ea57175cb5f8dec6634"  # published by Google, and the file this app was tested with
+VISION_SHA = "021059cce659fe7f9170d5599761d7bbaf644b798dab9503aca30dc43e6beb14"
+HASH = f'[ -e "$T/bad_file" ] && echo "0000  -" && exit; case "$*" in *mmproj*) echo "{VISION_SHA}  -";; *) echo "{MODEL_SHA}  -";; esac'
 STUBS = {
     # curl: a download writes a file; an address answers only if its marker exists
     "curl": '''for a; do url=$a; done
@@ -23,14 +25,15 @@ esac''',
 case $1 in
  list) echo "NAME ID SIZE"; cat "$T/models" 2>/dev/null; exit 0;;
  pull) echo "$2:latest x" >> "$T/models";;
- create) grep -q "RENDERER gemma4" "$4" || exit 9; echo "$2:latest x" >> "$T/models";;
+ create) grep -q "RENDERER gemma4" "$4" || exit 9; cp "$4" "$T/modelfile"; grep -q mmproj "$4" && touch "$T/vision"; echo "$2:latest x" >> "$T/models";;
+ show) case "$*" in *--modelfile*) echo "FROM $T/blob";; *) echo completion; [ -e "$T/vision" ] && echo vision;; esac; exit 0;;
  serve) touch "$T/ollama_up"; sleep 5;;
 esac''',
     "uv": 'echo "uv $* in $(basename "$PWD")" >> "$T/log"; case "$*" in *gencanvas.api*) mkdir -p .venv; touch "$T/gencanvas_up"; sleep 1.5;; esac',
     "node": 'cat "$T/node_version"',
     "npm": 'echo "npm $*" >> "$T/log"; case $1 in ci) mkdir -p node_modules; touch node_modules/.package-lock.json;; run) mkdir -p dist; echo page > dist/index.html;; esac',
-    "shasum": f'[ -e "$T/bad_file" ] && echo "0000  -" || echo "{MODEL_SHA}  -"',
-    "sha256sum": f'[ -e "$T/bad_file" ] && echo "0000  -" || echo "{MODEL_SHA}  -"',
+    "shasum": HASH,
+    "sha256sum": HASH,
     "open": 'echo "open $*" >> "$T/log"; case "$*" in "-a Ollama") touch "$T/ollama_up";; esac',
     "xdg-open": 'echo "open $*" >> "$T/log"',
     "df": 'echo "Filesystem 1024-blocks Used Available Capacity Mounted"; echo "disk 0 0 $(cat "$T/free_kb") 1% /"',
@@ -224,3 +227,34 @@ def test_a_model_of_your_own_is_never_replaced_by_the_standard_one(pc):
 def test_an_unknown_option_changes_nothing(pc):
     r = pc.run("--chekc")
     assert r.returncode != 0 and "--check" in r.said and not pc.log
+
+
+def test_a_new_computer_gets_a_model_that_can_see_pictures(pc):
+    pc.mark("ollama_up")
+    r = pc.run("--yes")
+    assert r.returncode == 0, r.said
+    made = (pc.t / "modelfile").read_text()
+    assert "FROM ./model.gguf.part" in made and "FROM ./mmproj.gguf.part" in made
+    assert "gemma-4-E2B-it-mmproj.gguf" in pc.log and "1 GB" in r.said
+
+
+def installed_without_vision(pc):
+    pc.mark("ollama_up"); pc.run("--yes"); pc.forget()  # set up once, then the model is the old kind, without vision
+    (pc.t / "vision").unlink(); (pc.t / "modelfile").unlink(); (pc.t / "blob").touch()
+    (pc.t / "models").write_text("gemma4-e2b-base:latest x\nembeddinggemma:latest x\n")
+
+
+def test_an_older_setup_gets_only_the_vision_file(pc):
+    installed_without_vision(pc)
+    r = pc.run(say="y\n")
+    assert r.returncode == 0, r.said
+    made = (pc.t / "modelfile").read_text()
+    assert f"FROM {pc.t}/blob" in made and "mmproj" in made
+    assert "gemma-4-E2B_q4_0-it.gguf" not in pc.log and "3.3 GB" not in r.said
+
+
+def test_saying_no_to_the_vision_file_alone_still_starts(pc):
+    installed_without_vision(pc)
+    r = pc.run(say="n\n")
+    assert r.returncode == 0, r.said
+    assert "gencanvas.api" in pc.log and "huggingface" not in pc.log and "create" not in pc.log
