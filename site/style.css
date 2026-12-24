@@ -107,6 +107,11 @@ html:not(.js) .questions { display: none; }
 .answers img, .turns img { width: 100%; border-radius: 14px; }
 @media (prefers-reduced-motion: no-preference) { .answers > div { transition: opacity .2s; } }
 
+/* Photos and handwriting */
+.turns .page { width: 100%; border-radius: 14px; }
+.turns ul.cards { margin: 0; }
+.card .from { margin-top: 12px; font-size: 16px; }
+
 /* A2UI: the message and what it becomes */
 .turns { grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1.25fr); align-items: center; }
 .turns figcaption { margin: 0 0 12px; }
